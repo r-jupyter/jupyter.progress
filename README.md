@@ -1,11 +1,76 @@
 # jupyter.progress
 
-The progress of R code, as a thin bar on the Jupyter cell that runs it,
-rather than as text in the cell's output: a
-[progressr](https://progressr.futureverse.org) handler for the
-[xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, drawn by the
-JupyterLab extension
-[jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress).
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/r-jupyter/jupyter.progress/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-jupyter/jupyter.progress/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
 
-Design stage. The initiative is tracked in the
-[roadmap](https://github.com/r-jupyter/roadmap).
+The progress of R code, as a thin bar on the Jupyter cell that runs it,
+rather than as text in the cell's output.
+
+jupyter.progress is a [progressr](https://progressr.futureverse.org)
+handler for the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel.
+The bar is drawn by the JupyterLab extension
+[jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress),
+along the bottom edge of the running cell's input, like a browser's loading
+indicator: no output, nothing saved in the notebook, and gone when the code
+ends.
+
+## Installation
+
+```r
+pak::pak("r-jupyter/jupyter.progress")
+```
+
+And the extension, in the environment of JupyterLab:
+
+```sh
+pip install jupyterlab-r-progress
+```
+
+## Usage
+
+Choose the handler for the session, and let cli send its bars to progressr:
+
+```r
+progressr::handlers(global = TRUE)
+progressr::handlers(jupyter.progress::handler_jupyter())
+options(cli.progress_handlers = "progressr")
+```
+
+Code that reports progress then shows it on its cell, without knowing about
+Jupyter:
+
+```r
+purrr::walk(
+  1:100,
+  \(i) Sys.sleep(0.1),
+  .progress = TRUE
+)
+```
+
+Loading the package changes neither progressr's handlers nor cli's options:
+these are your choices, for example in your `.Rprofile`.
+
+progressr decides when to show progress, and how often: the handler takes
+its usual arguments, such as `enable_after` and `interval`. cli waits two
+seconds before showing a bar (`cli.progress_show_after`).
+
+## How it works
+
+Each progress is a comm opened while the cell runs, and sent with the cell's
+execute request as parent: the frontend knows the cell from it, and ends the
+bar when the request ends, even if R never says so. The protocol is
+documented with the extension, in its
+[PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-r-progress/blob/main/PROTOCOL.md):
+it knows no language, and other kernels can speak it.
+
+## Known limitations
+
+- A cli bar that reaches its total can make progressr 1.2.0 fail with
+  `'length(milestones) > 0L' is not TRUE` when cli finishes it, depending on
+  the timing of the last update. It doesn't depend on this handler:
+  progressr's own `handler_callback()` does the same.
+- cli's bar names, such as purrr's `.progress = "Downloading"`, don't reach
+  progressr's handlers: the bar shows the steps, without the name.
+- Only the cell's progress for now: the status bar and notifications are
+  planned in the [roadmap](https://github.com/r-jupyter/roadmap).

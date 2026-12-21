@@ -1,0 +1,39 @@
+Package: jupyter.progress
+Title: Progress of R Code on the 'Jupyter' Cell that Runs It
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science",
+        role = c("aut", "cre")),
+    person("tada.science", role = "cph")
+  )
+Description: A 'progressr' handler that shows the progress of R code
+    running in the 'xeus-r' 'Jupyter' kernel as a thin bar on the cell that
+    runs it, rather than as text in the cell's output. Progress reported
+    with 'progressr', or with 'cli' routed through 'progressr', shows
+    without changing the code that reports it. Progress is sent over a
+    versioned comm protocol that any kernel can speak and any frontend can
+    implement.
+License: MIT + file LICENSE
+URL: https://r-jupyter.github.io/jupyter.progress/, https://github.com/r-jupyter/jupyter.progress
+BugReports: https://github.com/r-jupyter/jupyter.progress/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.5.0)
+Imports:
+    cli,
+    hera (>= 1.0.0),
+    progressr (>= 0.15.0)
+Suggests:
+    jsonlite,
+    testthat (>= 3.0.0),
+    withr
+Remotes:
+    r-jupyter/hera
+Config/Needs/website: r-jupyter/jupyter.pkgdown
+Config/testthat/edition: 3
+Config/jupyter/feature: Cell progress
+Config/jupyter/capability: r-jupyter.progress
+Config/jupyter/protocols: 1
+Config/jupyter/extension: jupyterlab-r-progress
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
