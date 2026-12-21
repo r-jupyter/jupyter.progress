@@ -196,12 +196,20 @@ test_that("comm failures never stop the code, even with warn = 2", {
   kernel <- hera::local_mock_kernel()
   local_progress()
   withr::local_options(warn = 2)
+  attempts <- 0L
   local_mocked_bindings(
-    comm_new = function(...) stop("no comms today"),
+    comm_new = function(...) {
+      attempts <<- attempts + 1L
+      stop("no comms today")
+    },
     .package = "hera"
   )
 
   expect_equal(count_steps(3), NULL)
+  # Once for the progress, not once per update.
+  expect_equal(attempts, 1L)
+  count_steps(3)
+  expect_equal(attempts, 2L)
 })
 
 test_that("a failing update ends the progress and closes its comm", {

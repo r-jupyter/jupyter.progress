@@ -51,7 +51,8 @@
 #'   as with progressr's handlers. Larger values make fewer updates.
 #' @param interval The shortest time between two updates, in seconds.
 #' @param ... Other arguments of [progressr::make_progression_handler()],
-#'   such as `enable` or `enable_after`.
+#'   such as `enable` or `enable_after`, except `target`: the handler is a
+#'   `"gui"` one.
 #'
 #' @returns A progressr handler, to pass to [progressr::handlers()] or
 #'   [progressr::with_progress()].
@@ -91,6 +92,7 @@ handler_jupyter <- function(
 # the progress starts showing then.
 progress_reporter <- function(renderer) {
   progress <- NULL
+  failed <- FALSE
 
   values <- function(config, state) {
     total <- config$max_steps
@@ -102,17 +104,21 @@ progress_reporter <- function(renderer) {
   }
 
   show <- function(config, state) {
-    if (!isTRUE(state$enabled)) {
+    if (!isTRUE(state$enabled) || failed) {
       return(invisible())
     }
     if (is.null(progress)) {
       progress <<- renderer$start(values(config, state))
+      # A renderer that can't show this progress isn't asked again until
+      # the next one.
+      failed <<- is.null(progress)
     } else {
       renderer$update(progress, values(config, state))
     }
   }
 
   end <- function(status) {
+    failed <<- FALSE
     if (!is.null(progress)) {
       renderer$end(progress, status)
       progress <<- NULL

@@ -17,7 +17,8 @@ as with progressr's handlers. Larger values make fewer updates.}
 \item{interval}{The shortest time between two updates, in seconds.}
 
 \item{...}{Other arguments of \code{\link[progressr:make_progression_handler]{progressr::make_progression_handler()}},
-such as \code{enable} or \code{enable_after}.}
+such as \code{enable} or \code{enable_after}, except \code{target}: the handler is a
+\code{"gui"} one.}
 }
 \value{
 A progressr handler, to pass to \code{\link[progressr:handlers]{progressr::handlers()}} or
