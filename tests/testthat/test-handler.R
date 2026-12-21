@@ -191,3 +191,45 @@ test_that("an update sends only what changed", {
     list(list(type = "send", method = "update", message = "Working"))
   )
 })
+
+test_that("comm failures never stop the code, even with warn = 2", {
+  kernel <- hera::local_mock_kernel()
+  local_progress()
+  withr::local_options(warn = 2)
+  local_mocked_bindings(
+    comm_new = function(...) stop("no comms today"),
+    .package = "hera"
+  )
+
+  expect_equal(count_steps(3), NULL)
+})
+
+test_that("a failing update ends the progress and closes its comm", {
+  kernel <- hera::local_mock_kernel()
+  local_progress()
+  sends <- 0L
+  real_comm_new <- hera::comm_new
+  local_mocked_bindings(
+    comm_new = function(...) {
+      comm <- real_comm_new(...)
+      wrapper <- new.env()
+      wrapper$open <- comm$open
+      wrapper$close <- comm$close
+      wrapper$send <- function(...) {
+        sends <<- sends + 1L
+        stop("send failed")
+      }
+      wrapper
+    },
+    .package = "hera"
+  )
+
+  expect_warning(count_steps(3), class = "jupyter_progress_warning")
+
+  expect_equal(sends, 1L)
+  sent <- progress_messages(kernel)[[1]]
+  expect_equal(
+    vapply(sent, function(m) m$type, character(1)),
+    c("open", "close")
+  )
+})

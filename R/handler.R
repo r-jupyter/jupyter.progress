@@ -32,8 +32,9 @@
 #' which any kernel can speak. Each progress is a comm opened while the cell
 #' runs, and the frontend knows the cell from the message it answers. R
 #' never waits for the frontend. A frontend without the extension doesn't
-#' show progress, and R can't tell; outside a kernel with comms, as in a
-#' terminal, the handler shows nothing.
+#' show progress, and R can't tell: the handler doesn't ask frontends what
+#' they support. Outside a kernel with comms, as in a terminal, the handler
+#' shows nothing.
 #'
 #' progressr decides when the handler shows something: `enable`,
 #' `enable_after`, `times`, `interval` and `intrusiveness` work as for its
