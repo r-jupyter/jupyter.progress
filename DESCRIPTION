@@ -40,5 +40,6 @@ Config/jupyter/feature: Cell progress
 Config/jupyter/capability: r-jupyter.progress
 Config/jupyter/protocols: 1
 Config/jupyter/extension: jupyterlab-r-progress
+Config/jupyter/setup: use_progress
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2

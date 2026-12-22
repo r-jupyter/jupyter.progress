@@ -29,7 +29,29 @@ pip install jupyterlab-r-progress
 
 ## Usage
 
-Choose the handler for the session, and let cli send its bars to progressr:
+Turn it on for the session, in the first cell of a notebook:
+
+```r
+jupyter::setup("progress")
+```
+
+or, without the [jupyter](https://github.com/r-jupyter/jupyter) package,
+`jupyter.progress::use_progress()`. Both take where progress shows, one or
+more of `"cell"`, `"notifications"` and `"statusbar"`:
+
+```r
+jupyter::setup(progress = c("cell", "notifications"))
+```
+
+For one cell, `cell_progress()` shows it elsewhere, or not at all with
+`"none"`:
+
+```r
+jupyter.progress::cell_progress("notifications")
+```
+
+Or do it by hand, to choose the arguments of the handlers. Choose them for the
+session, and let cli send its bars to progressr:
 
 ```r
 progressr::handlers(global = TRUE)
