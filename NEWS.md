@@ -1,5 +1,12 @@
 # jupyter.progress 0.0.0.9000
 
+* `handler_jupyter_notification()`, a progressr handler that shows the
+  progress of long computations as a notification, which says how they ended,
+  with the suggested jupyter.notifications package.
+
+* An error or an interrupt no longer makes the progress start again for an
+  instant, with progressr's global handler.
+
 * `handler_jupyter()`, a progressr handler that shows progress as a thin bar
   on the Jupyter cell that runs the code, with the jupyterlab-r-progress
   extension. cli's bars show too, once routed through progressr.

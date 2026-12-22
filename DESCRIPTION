@@ -22,13 +22,16 @@ Depends:
 Imports:
     cli,
     hera (>= 1.0.0),
-    progressr (>= 0.15.0)
+    progressr (>= 0.15.0),
+    rlang
 Suggests:
     jsonlite,
+    jupyter.notifications,
     testthat (>= 3.0.0),
     withr
 Remotes:
-    r-jupyter/hera
+    r-jupyter/hera,
+    r-jupyter/jupyter.notifications
 Config/Needs/website: r-jupyter/jupyter.pkgdown
 Config/testthat/edition: 3
 Config/jupyter/feature: Cell progress

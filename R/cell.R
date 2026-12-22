@@ -2,13 +2,6 @@
 # in its PROTOCOL.md. One comm for each progress, opened while the cell runs:
 # the kernel sends it with the cell's execute request as parent, which is how
 # the frontend knows the cell. R never says which cell, and never waits.
-#
-# A renderer is what handler_jupyter() hands progress to: a list of
-# functions, `start(values)`, which returns a progress or NULL when it can't
-# show it, `update(progress, values)` and `end(progress, status)`. `values`
-# is a list of `total` (NULL when indeterminate), `value` and `message`;
-# `status` is "done" or "aborted". This is the cell's renderer; the status
-# bar's or notifications' could follow (r-jupyter/roadmap).
 
 # The comm target and the version of the protocol.
 cell_target <- "r-jupyter.progress"
@@ -27,7 +20,7 @@ cell_start <- function(values) {
   # Interrupts would leave an open comm without its progress.
   suspendInterrupts({
     comm <- NULL
-    ok <- cell_try({
+    ok <- renderer_try({
       comm <- hera::comm_new(cell_target, description = "progress")
       comm$open(
         data = c(list(version = cell_protocol_version), cell_data(values))
@@ -57,7 +50,7 @@ cell_end <- function(progress, status = c("done", "aborted")) {
   # closed even if the message fails.
   suspendInterrupts({
     cell_send(progress, list(method = "end", status = status))
-    cell_try(comm$close())
+    renderer_try(comm$close())
     progress$comm <- NULL
   })
   invisible()
@@ -65,39 +58,13 @@ cell_end <- function(progress, status = c("done", "aborted")) {
 
 cell_send <- function(progress, data) {
   comm <- progress$comm
-  if (!cell_try(comm$send(data = data))) {
+  if (!renderer_try(comm$send(data = data))) {
     # The progress is over for the frontend: close the comm, in case it is
     # still open, so that the frontend ends it too.
     progress$comm <- NULL
-    cell_try(comm$close())
+    renderer_try(comm$close())
   }
   invisible()
-}
-
-# Runs a comm operation, and tells whether it went through. Showing progress
-# must never break the code that reports it: a comm a frontend closed, as a
-# frontend without the extension does, ends the progress quietly; another
-# error, the same way with a warning, which can't become an error either, as
-# with `options(warn = 2)`.
-cell_try <- function(expr) {
-  tryCatch(
-    {
-      expr
-      TRUE
-    },
-    xeusr_comm_closed = function(cnd) FALSE,
-    error = function(cnd) {
-      try(
-        cli::cli_warn(
-          "Can't show progress in Jupyter.",
-          parent = cnd,
-          class = "jupyter_progress_warning"
-        ),
-        silent = TRUE
-      )
-      FALSE
-    }
-  )
 }
 
 # The fields of the protocol: `total` is absent when indeterminate.
