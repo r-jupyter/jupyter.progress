@@ -1,5 +1,8 @@
 # jupyter.progress 0.0.0.9000
 
+* `use_progress()` turns progress on for the session, where you choose. It is
+  what `jupyter::setup("progress")` calls.
+
 * `handler_jupyter_statusbar()`, a progressr handler that shows progress as a
   small bar in the status bar, with the suggested jupyter.statusbar package.
 
