@@ -27,3 +27,15 @@ count_steps <- function(n, handler = handler_jupyter_cell(interval = 0)) {
     handlers = handler
   )
 }
+
+# Follows the setting without progressr's global handler, which testthat's
+# condition handlers prevent.
+local_use_progress <- function(.env = parent.frame()) {
+  local_mocked_bindings(register_global_handler = function() NULL, .env = .env)
+  withr::local_options(
+    progressr.handlers = NULL,
+    cli.progress_handlers = NULL,
+    jupyter.progress.display = NULL,
+    .local_envir = .env
+  )
+}

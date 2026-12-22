@@ -1,5 +1,11 @@
 # jupyter.progress 0.0.0.9000
 
+* Where progress shows is a setting of JupyterLab, in its Settings Editor, which
+  `use_progress()` follows with `jupyter::settings_bind()`. The
+  `jupyter.progress.display` option, or a `display`, chooses for the session, and
+  applies to the next progress. Progress shows on the cell when what is chosen
+  isn't available.
+
 * jupyter.progress needs R 4.6.0 or later, as hera and xeus-r do.
 
 * `use_progress()`, `cell_progress()` and `jupyter::setup(progress = )` also take

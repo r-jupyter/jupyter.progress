@@ -4,10 +4,11 @@
 \alias{use_progress}
 \title{Turn progress on for the session}
 \usage{
-use_progress(display = "cell")
+use_progress(display = NULL)
 }
 \arguments{
-\item{display}{Where progress shows, one or more of:
+\item{display}{Where progress shows in this session. By default, where the
+user chose, see below. Or one or more of:
 \itemize{
 \item \code{"cell"}: a bar on the cell, with \code{\link[=handler_jupyter_cell]{handler_jupyter_cell()}};
 \item \code{"notifications"}: a notification, with
@@ -20,7 +21,7 @@ use_progress(display = "cell")
 }}
 }
 \value{
-\code{display}, invisibly.
+Where progress shows, invisibly.
 }
 \description{
 \code{use_progress()} shows the progress that R code reports where you choose:
@@ -31,8 +32,8 @@ several of them. Call it once, in the first cell of a notebook. It is what
 
 It does what the documentation of the handlers does by hand:
 \itemize{
-\item uses the handlers of \code{display}, with their default arguments, in place of
-progressr's current ones;
+\item uses a handler that shows progress where the \code{jupyter.progress.display}
+option says, in place of progressr's current ones;
 \item lets progressr show the progress of any code, without
 \code{\link[progressr:with_progress]{progressr::with_progress()}};
 \item sends the progress bars of cli, such as those of purrr, to progressr.
@@ -48,6 +49,28 @@ progressr can't be turned on for the session while condition handlers are
 active: \code{use_progress()} fails within \code{\link[=suppressMessages]{suppressMessages()}} or \code{\link[=try]{try()}}, for
 example.
 }
+\section{Where progress shows}{
+
+The \code{jupyter.progress.display} option says where, with the values of
+\code{display}. It is read when a progress starts, so a change applies to the next
+one. In order:
+\enumerate{
+\item What the session chose, with \code{use_progress(display)} or
+\code{options(jupyter.progress.display = )}. It is for this session only.
+\item The setting of JupyterLab, in its Settings Editor, under Progress. The
+option follows it, with \code{\link[jupyter:settings_bind]{jupyter::settings_bind()}}, when the jupyter
+package is installed: change it, and the notebooks that are running show
+their next progress there.
+\item The cell.
+}
+
+\code{use_progress()} without a \code{display} is for the last two, and
+\code{options(jupyter.progress.display = NULL)} before it goes back to them.
+
+Where the option says may not be available, as when a package or its extension
+isn't installed. Progress then shows on the cell.
+}
+
 \section{Handlers of other packages}{
 
 A package can show progress its own way. It names the function that makes its

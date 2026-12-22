@@ -52,7 +52,11 @@ seconds before it shows progress.
 | [In a notification](https://r-jupyter.github.io/jupyter.notifications/articles/progress.html) | `"notifications"` | Long computations: it stays in sight from another notebook, and says how the computation ended. It shows after 5 seconds. |
 | [In the status bar](https://r-jupyter.github.io/jupyter.statusbar/articles/progress.html) | `"statusbar"` | Long notebooks: it stays in sight when the cell scrolls away. |
 
-Give one or several to `setup()`, for the session:
+Choose for every notebook in JupyterLab's Settings Editor, under Progress. A
+notebook that is running follows, at its next progress.
+
+For one notebook, give one or several to `setup()`, which come before the
+setting:
 
 ```{r}
 jupyter::setup(progress = c("cell", "notifications"))
