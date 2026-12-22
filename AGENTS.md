@@ -60,7 +60,7 @@ checks it.
   `hera::local_mock_kernel()`.
 - Renderers (`R/cell.R`, `R/notification.R`, `R/statusbar.R`) don't know
   progressr; the reporter doesn't know comms.
-- `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
+- `R (>= 4.6.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.
 
 ## The website

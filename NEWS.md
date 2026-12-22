@@ -6,6 +6,8 @@
   applies to the next progress. Progress shows on the cell when what is chosen
   isn't available.
 
+* jupyter.progress needs R 4.6.0 or later, as hera and xeus-r do.
+
 * `use_progress()`, `cell_progress()` and `jupyter::setup(progress = )` also take
   the name of a package that has a handler, which it names in its `DESCRIPTION`
   with `Config/jupyter.progress/handler`, and progressr handlers.
