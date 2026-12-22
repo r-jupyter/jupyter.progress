@@ -1,0 +1,273 @@
+---
+title: "Writing your own handler"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+jupyter.progress shows progress on the cell, in a notification or in the status
+bar. A package of your own can show it another way, and doesn't need to know
+jupyter.progress, nor to come with a JupyterLab extension: a notebook already
+shows HTML in the output of a cell, and R can replace it while the cell runs.
+
+This article writes such a package, htmlprogress, which shows a line of HTML
+below the cell:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/handler-light.png",
+  dark = "figures/handler-dark.png",
+  alt = "A notebook whose cell is still running, with a progress bar in its output, followed by the number of steps done and the latest message"
+)
+```
+
+It has three parts: the HTML, what shows it in the notebook, and the handler
+that connects them to [progressr](https://progressr.futureverse.org).
+
+It imports three packages:
+
+```
+Imports:
+    hera,
+    htmltools,
+    progressr
+Remotes:
+    r-jupyter/hera
+```
+
+## The HTML
+
+HTML has an element for progress, `<progress>`. Without a `value`, it shows that
+something runs, for when the number of steps isn't known:
+
+```{r html}
+progress_html <- function(step, total, message) {
+  known <- length(total) == 1 && total > 0
+  html <- htmltools::div(
+    htmltools::tags$progress(
+      value = if (known) step,
+      max = if (known) total,
+      style = "width: 20em; accent-color: var(--jp-brand-color1);"
+    ),
+    if (known) paste0(step, "/", total),
+    message
+  )
+  as.character(html)
+}
+```
+
+- **htmltools escapes the message.** It comes from the code that runs, and may
+  hold a `<`.
+- **`--jp-brand-color1`** is a colour of JupyterLab's theme, light or dark.
+  Another frontend ignores it and uses its own.
+
+## Showing it
+
+[hera](https://r-jupyter.github.io/hera/) is how R code reaches the notebook.
+`display_data()` shows HTML in the cell's output, and `clear_output()` clears
+that output. With `wait = TRUE`, the old output stays until there is a new one, so
+that nothing flickers:
+
+```{r output}
+html_output <- function() {
+  shown <- FALSE
+
+  list(
+    show = function(html) {
+      hera::clear_output(wait = TRUE)
+      hera::display_data(list("text/html" = html, "text/plain" = "Running"))
+      shown <<- TRUE
+    },
+    remove = function() {
+      if (shown) {
+        hera::clear_output()
+      }
+      shown <<- FALSE
+    }
+  )
+}
+```
+
+`clear_output()` clears everything the cell has shown so far, and not only the
+progress: [Keeping the cell's output](#keeping-the-cells-output) avoids it.
+
+## The handler
+
+A progressr handler is made from a *reporter*, a list of functions that progressr
+calls as the code goes:
+
+| Function | When |
+| --- | --- |
+| `initiate` | A progress starts. |
+| `update` | It moves, at most every `interval` seconds. |
+| `finish` | It is done. |
+| `interrupt` | An error or an interrupt stopped it. |
+| `reset` | progressr starts afresh. |
+
+They receive `config`, with the number of steps in `max_steps`, and `state`, with
+the current `step` and the latest `message`.
+
+```{r handler}
+handler_html <- function(
+  intrusiveness = getOption("progressr.intrusiveness.gui", 1),
+  enable_after = 1,
+  interval = 0.2,
+  ...
+) {
+  output <- html_output()
+  running <- FALSE
+
+  show <- function(config, state) {
+    if (running && state$enabled && hera::is_xeusr()) {
+      output$show(progress_html(state$step, config$max_steps, state$message))
+    }
+  }
+  stop_showing <- function(...) {
+    running <<- FALSE
+    output$remove()
+  }
+
+  reporter <- list(
+    initiate = function(config, state, ...) {
+      running <<- TRUE
+      show(config, state)
+    },
+    update = function(config, state, ...) show(config, state),
+    finish = stop_showing,
+    interrupt = stop_showing,
+    reset = stop_showing
+  )
+
+  progressr::make_progression_handler(
+    "html",
+    reporter,
+    intrusiveness = intrusiveness,
+    enable_after = enable_after,
+    interval = interval,
+    target = "gui",
+    ...
+  )
+}
+```
+
+Three conditions decide whether to show anything:
+
+- **`running`**: progressr can send one more update after an error. Without this,
+  the progress would come back, and stay.
+- **`state$enabled`**: it is false until `enable_after` seconds have passed, so that
+  quick computations show nothing.
+- **`hera::is_xeusr()`**: in a terminal or in a script, there is no notebook to
+  show HTML in.
+
+## Turning it on
+
+The handler works as those of jupyter.progress do. For the session, with cli's
+progress bars, and so purrr's:
+
+```{r use}
+use_html_progress <- function() {
+  progressr::handlers(global = TRUE)
+  progressr::handlers(handler_html())
+  options(cli.progress_handlers = "progressr")
+  invisible()
+}
+```
+
+People who use your package then write, in the first cell of a notebook:
+
+```{r}
+htmlprogress::use_html_progress()
+```
+
+`jupyter::setup()` doesn't know about it: it turns on the packages that work with
+a JupyterLab extension.
+
+Or for one cell, once progress is on, with this package or with
+`jupyter::setup("progress")`:
+
+```{r}
+hera::cell_options(progressr.handlers = list(htmlprogress::handler_html()))
+```
+
+It also works next to others, here with a notification for long computations:
+
+```{r}
+progressr::handlers(
+  htmlprogress::handler_html(),
+  jupyter.progress::handler_jupyter_notification()
+)
+```
+
+## Keeping the cell's output
+
+A cell that prints as it goes loses what it printed each time the progress
+changes. An [ipywidgets](https://ipywidgets.readthedocs.io) widget doesn't have
+this problem: it changes in place. [jupyter.widgets](https://github.com/r-jupyter/jupyter.widgets)
+has one for HTML, which takes the place of `html_output()`:
+
+```{r widget}
+html_widget <- function() {
+  widget <- NULL
+
+  list(
+    show = function(html) {
+      if (is.null(widget)) {
+        widget <<- jupyter.widgets::HTML(value = html)
+        hera::display(widget)
+      } else {
+        widget$value <- html
+      }
+    },
+    remove = function() {
+      if (!is.null(widget)) {
+        widget$close()
+      }
+      widget <<- NULL
+    }
+  )
+}
+```
+
+In `handler_html()`, `output <- html_widget()` is the only change. It needs the
+JupyterLab extension of ipywidgets, `jupyterlab_widgets`, which already exists and
+many notebooks use.
+
+## Testing it
+
+hera has a mock kernel for tests, which records what R shows. progressr shows
+progress only in interactive sessions, which tests are not: its option
+`progressr.enable` changes that.
+
+```{r test}
+test_that("handler_html() shows progress, then clears it", {
+  kernel <- hera::local_mock_kernel()
+  withr::local_options(progressr.enable = TRUE)
+
+  progressr::with_progress(
+    {
+      p <- progressr::progressor(2)
+      p("one")
+      p("<two>")
+    },
+    handlers = handler_html(enable_after = 0, interval = 0)
+  )
+
+  outputs <- kernel$outputs()
+  types <- vapply(outputs, function(output) output$type, "")
+  html <- unlist(lapply(outputs, function(output) output$data[["text/html"]]))
+
+  expect_match(html, "1/2", all = FALSE)
+  expect_match(html, "&lt;two&gt;", all = FALSE)
+  expect_equal(types[[length(types)]], "clear_output")
+})
+```
+
+## When you need an extension
+
+HTML in the output is enough to show progress where the cell's results go. To show
+it elsewhere in JupyterLab, look first at what already has an extension:
+[notifications](https://r-jupyter.github.io/jupyter.notifications/) and [the status
+bar](https://r-jupyter.github.io/jupyter.statusbar/) can be used from any handler.
+Only something new, such as the bar on the cell's edge, needs [an extension of its
+own](extension.html).

@@ -21,4 +21,5 @@ articles:
     navbar: ~
     contents:
       - articles/progress
+      - articles/handler
       - articles/extension
