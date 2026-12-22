@@ -43,6 +43,16 @@ more of `"cell"`, `"notifications"` and `"statusbar"`:
 jupyter::setup(progress = c("cell", "notifications"))
 ```
 
+That is for this notebook. To choose for all of them, use JupyterLab's Settings
+Editor, under Progress: `jupyter::setup("progress")` follows the setting, also
+when you change it while the notebook is running. The
+`jupyter.progress.display` option has it, and setting the option chooses for the
+session:
+
+```r
+options(jupyter.progress.display = "statusbar")
+```
+
 For one cell, `cell_progress()` shows it elsewhere, or not at all with
 `"none"`:
 

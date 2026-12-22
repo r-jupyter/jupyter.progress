@@ -27,12 +27,14 @@ Imports:
     utils
 Suggests:
     jsonlite,
+    jupyter,
     jupyter.notifications,
     jupyter.statusbar,
     testthat (>= 3.0.0),
     withr
 Remotes:
     r-jupyter/hera,
+    r-jupyter/jupyter,
     r-jupyter/jupyter.notifications,
     r-jupyter/jupyter.statusbar
 Config/Needs/website: r-jupyter/jupyter.pkgdown

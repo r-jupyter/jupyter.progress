@@ -1,15 +1,7 @@
-local_use_progress <- function(.env = parent.frame()) {
-  # testthat's condition handlers are active: progressr would refuse.
-  local_mocked_bindings(register_global_handler = function() NULL, .env = .env)
-  withr::local_options(
-    progressr.handlers = NULL,
-    cli.progress_handlers = NULL,
-    .local_envir = .env
-  )
-}
-
+# The handlers of the next progress.
 handler_names <- function() {
-  vapply(progressr::handlers(), function(h) class(h)[[1]], character(1))
+  expect_identical(progressr::handlers(), list(session_handler))
+  vapply(session_handlers(), function(h) class(h)[[1]], character(1))
 }
 
 test_that("use_progress() shows progress on the cell, cli's too", {
@@ -42,9 +34,11 @@ test_that("use_progress() changes nothing when it fails", {
   expect_error(use_progress(character()), "strings and progressr handlers")
   expect_error(use_progress(NA_character_), "strings and progressr handlers")
   expect_null(getOption("progressr.handlers"))
+  expect_null(getOption("jupyter.progress.display"))
 
   local_mocked_bindings(register_global_handler = function() stop("no"))
-  expect_error(use_progress(), "no")
+  expect_error(use_progress("cell"), "no")
+  expect_null(getOption("jupyter.progress.display"))
   expect_null(getOption("progressr.handlers"))
   expect_null(getOption("cli.progress_handlers"))
 })
@@ -68,7 +62,7 @@ test_that("cell_progress() sets the handlers of the cell only", {
   )
   cell_progress("none")
   expect_equal(set, list(progressr.handlers = list()))
-  # The session's are left alone.
+  # The session's is left alone.
   expect_equal(handler_names(), "jupyter_cell_progression_handler")
 
   expect_error(cell_progress("toast"), "or an installed package")
@@ -84,7 +78,7 @@ test_that("use_progress() takes handlers, alone or next to names", {
   local_use_progress()
   handler <- handler_jupyter_cell(enable_after = 5)
   use_progress(handler)
-  expect_identical(progressr::handlers(), list(handler))
+  expect_identical(session_handlers(), list(handler))
 
   skip_if_not_installed("jupyter.statusbar")
   use_progress(c("statusbar", handler, "statusbar"))

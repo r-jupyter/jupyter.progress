@@ -18,6 +18,10 @@ draws the bar.
   `cell_progress()`, for one cell. They find the handlers of other packages by
   the `Config/jupyter.progress/handler` field of their DESCRIPTION: this package
   names none.
+- `R/session.R`: the handler of the session, which reads the
+  `jupyter.progress.display` option when a progress starts. The option follows
+  the setting that jupyterlab-r-progress declares, through
+  `jupyter::settings_bind()`; jupyter is suggested.
 - `R/renderer.R`: what a renderer is.
 - `R/cell.R`: the cell's renderer: one comm for each progress.
 - `R/notification.R`: the notifications' renderer, through

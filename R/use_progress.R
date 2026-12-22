@@ -9,8 +9,8 @@
 #'
 #' It does what the documentation of the handlers does by hand:
 #'
-#' * uses the handlers of `display`, with their default arguments, in place of
-#'   progressr's current ones;
+#' * uses a handler that shows progress where the `jupyter.progress.display`
+#'   option says, in place of progressr's current ones;
 #' * lets progressr show the progress of any code, without
 #'   [progressr::with_progress()];
 #' * sends the progress bars of cli, such as those of purrr, to progressr.
@@ -19,6 +19,25 @@
 #'
 #' To choose the title of a notification, or how long a progress lasts before
 #' it shows, give the handler, with its arguments, in place of a name.
+#'
+#' @section Where progress shows:
+#' The `jupyter.progress.display` option says where, with the values of
+#' `display`. It is read when a progress starts, so a change applies to the next
+#' one. In order:
+#'
+#' 1. What the session chose, with `use_progress(display)` or
+#'    `options(jupyter.progress.display = )`. It is for this session only.
+#' 2. The setting of JupyterLab, in its Settings Editor, under Progress. The
+#'    option follows it, with [jupyter::settings_bind()], when the jupyter
+#'    package is installed: change it, and the notebooks that are running show
+#'    their next progress there.
+#' 3. The cell.
+#'
+#' `use_progress()` without a `display` is for the last two, and
+#' `options(jupyter.progress.display = NULL)` before it goes back to them.
+#'
+#' Where the option says may not be available, as when a package or its extension
+#' isn't installed. Progress then shows on the cell.
 #'
 #' @section Handlers of other packages:
 #' A package can show progress its own way. It names the function that makes its
@@ -39,7 +58,8 @@
 #' active: `use_progress()` fails within [suppressMessages()] or [try()], for
 #' example.
 #'
-#' @param display Where progress shows, one or more of:
+#' @param display Where progress shows in this session. By default, where the
+#'   user chose, see below. Or one or more of:
 #'   * `"cell"`: a bar on the cell, with [handler_jupyter_cell()];
 #'   * `"notifications"`: a notification, with
 #'     [handler_jupyter_notification()];
@@ -49,21 +69,27 @@
 #'   * a progressr handler, such as
 #'     `handler_jupyter_notification("Fitting models")`.
 #'
-#' @returns `display`, invisibly.
+#' @returns Where progress shows, invisibly.
 #'
 #' @examplesIf interactive()
 #' use_progress()
 #' use_progress(c("cell", "notifications"))
 #' use_progress(c("cell", handler_jupyter_notification("Fitting models")))
 #' @export
-use_progress <- function(display = "cell") {
+use_progress <- function(display = NULL) {
   # First, so that nothing changes when a package or its handler is missing.
-  handlers <- display_handlers(display)
+  if (!is.null(display)) {
+    display_handlers(display)
+  }
   # Fails while condition handlers are active: before the rest changes.
   register_global_handler()
-  progressr::handlers(handlers)
+  if (!is.null(display)) {
+    options(jupyter.progress.display = display)
+  }
+  follow_setting()
+  progressr::handlers(list(session_handler))
   options(cli.progress_handlers = "progressr")
-  invisible(display)
+  invisible(session_display())
 }
 
 #' Choose where progress shows, for the current cell
