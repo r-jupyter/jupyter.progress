@@ -70,6 +70,15 @@ progressr::handlers(
 )
 ```
 
+### In the status bar
+
+`handler_jupyter_statusbar()` shows progress as a small bar and a percentage
+in the status bar, with the
+[jupyter.statusbar](https://r-jupyter.github.io/jupyter.statusbar/) package
+and its extension. The item shows while the notebook is the current one, and
+goes when the progress ends. The three handlers work together, in any
+combination.
+
 ## How it works
 
 Each progress is a comm opened while the cell runs, and sent with the cell's
@@ -87,5 +96,3 @@ it knows no language, and other kernels can speak it.
   progressr's own `handler_callback()` does the same.
 - cli's bar names, such as purrr's `.progress = "Downloading"`, don't reach
   progressr's handlers: the bar shows the steps, without the name.
-- No progress in the status bar yet: it is planned in the
-  [roadmap](https://github.com/r-jupyter/roadmap).

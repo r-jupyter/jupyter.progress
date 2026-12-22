@@ -2,3 +2,4 @@
 
 export(handler_jupyter)
 export(handler_jupyter_notification)
+export(handler_jupyter_statusbar)

@@ -2,8 +2,8 @@
 # `start(values)`, which returns a progress or NULL when it can't show it,
 # `update(progress, values)` and `end(progress, status)`. `values` is a list
 # of `total` (NULL when indeterminate), `value`, `message` and `started`, the
-# time the progress began; `status` is "done" or "aborted". R/cell.R has the cell's, R/notification.R the
-# notifications'; the status bar's could follow (r-jupyter/roadmap).
+# time the progress began; `status` is "done" or "aborted". R/cell.R has the
+# cell's, R/notification.R the notifications', R/statusbar.R the status bar's.
 
 # Runs what shows progress, and tells whether it went through. Showing progress
 # must never break the code that reports it: a comm a frontend closed, as a
@@ -29,4 +29,12 @@ renderer_try <- function(expr) {
       FALSE
     }
   )
+}
+
+# The progress between 0 and 1, NULL when indeterminate, in whole percents, as
+# frontends show it: more would only be more messages.
+whole_percent <- function(values) {
+  if (!is.null(values$total)) {
+    floor(100 * min(values$value / values$total, 1)) / 100
+  }
 }

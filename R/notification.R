@@ -72,8 +72,7 @@ notification_end <- function(progress, status = c("done", "aborted")) {
 }
 
 # What the notification shows: the title, with the latest message, and the
-# progress in whole percents, as frontends show it: more would only be more
-# messages.
+# progress.
 notification_values <- function(values, title) {
   list(
     message = if (nzchar(values$message)) {
@@ -81,8 +80,6 @@ notification_values <- function(values, title) {
     } else {
       title
     },
-    progress = if (!is.null(values$total)) {
-      floor(100 * min(values$value / values$total, 1)) / 100
-    }
+    progress = whole_percent(values)
   )
 }

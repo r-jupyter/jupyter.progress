@@ -167,6 +167,81 @@ handler_jupyter_notification <- function(
   )
 }
 
+#' Show progress in the Jupyter status bar
+#'
+#' @description
+#' `handler_jupyter_statusbar()` is a
+#' [progressr](https://progressr.futureverse.org) handler that shows progress
+#' as an item of the frontend's status bar, a small bar and a percentage, with
+#' the [jupyter.statusbar](https://r-jupyter.github.io/jupyter.statusbar/)
+#' package and its JupyterLab extension. The item stays in sight when the cell
+#' scrolls away, and goes when the progress ends, however it ends.
+#'
+#' It works next to the other handlers:
+#'
+#' ```r
+#' progressr::handlers(global = TRUE)
+#' progressr::handlers(
+#'   jupyter.progress::handler_jupyter(),
+#'   jupyter.progress::handler_jupyter_statusbar()
+#' )
+#' ```
+#'
+#' @details
+#' The item belongs to the kernel: it shows while a notebook or console on
+#' that kernel is the current one. For progress that shows from anywhere, and
+#' says how it ended, see [handler_jupyter_notification()].
+#'
+#' Where there is no status bar, as in a terminal, the handler shows nothing.
+#'
+#' @param title What the item calls the computation, a string.
+#' @param align Where the item goes in the status bar: `"left"` or `"right"`.
+#' @inheritParams handler_jupyter_notification
+#'
+#' @returns A progressr handler, to pass to [progressr::handlers()] or
+#'   [progressr::with_progress()].
+#'
+#' @examplesIf requireNamespace("jupyter.statusbar", quietly = TRUE)
+#' progressr::with_progress(
+#'   {
+#'     p <- progressr::progressor(steps = 5)
+#'     for (i in 1:5) {
+#'       Sys.sleep(0.1)
+#'       p()
+#'     }
+#'   },
+#'   handlers = handler_jupyter_statusbar("Fitting", enable_after = 0)
+#' )
+#'
+#' @export
+handler_jupyter_statusbar <- function(
+  title = "Running R code",
+  align = c("left", "right"),
+  enable_after = 1,
+  interval = 0.2,
+  intrusiveness = getOption("progressr.intrusiveness.gui", 1),
+  ...
+) {
+  rlang::check_installed(
+    "jupyter.statusbar",
+    reason = "to show progress in the status bar."
+  )
+  if (!rlang::is_string(title)) {
+    cli::cli_abort("{.arg title} must be a single string.")
+  }
+  align <- rlang::arg_match(align)
+  reporter <- progress_reporter(statusbar_renderer(title, align))
+  progressr::make_progression_handler(
+    "jupyter_statusbar",
+    reporter,
+    enable_after = enable_after,
+    intrusiveness = intrusiveness,
+    interval = interval,
+    target = "gui",
+    ...
+  )
+}
+
 # A progressr reporter, which hands the progress progressr reports to a
 # renderer (see R/renderer.R). progressr calls it with the state of one progress
 # at a time. Its `enabled` state is false until `enable_after` has passed:
