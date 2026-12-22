@@ -12,3 +12,4 @@ reference:
     contents:
       - handler_jupyter
       - handler_jupyter_notification
+      - handler_jupyter_statusbar

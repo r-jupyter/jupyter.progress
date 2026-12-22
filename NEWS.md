@@ -1,5 +1,8 @@
 # jupyter.progress 0.0.0.9000
 
+* `handler_jupyter_statusbar()`, a progressr handler that shows progress as a
+  small bar in the status bar, with the suggested jupyter.statusbar package.
+
 * `handler_jupyter_notification()`, a progressr handler that shows the
   progress of long computations as a notification, which says how they ended,
   with the suggested jupyter.notifications package.

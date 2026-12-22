@@ -27,11 +27,13 @@ Imports:
 Suggests:
     jsonlite,
     jupyter.notifications,
+    jupyter.statusbar,
     testthat (>= 3.0.0),
     withr
 Remotes:
     r-jupyter/hera,
-    r-jupyter/jupyter.notifications
+    r-jupyter/jupyter.notifications,
+    r-jupyter/jupyter.statusbar
 Config/Needs/website: r-jupyter/jupyter.pkgdown
 Config/testthat/edition: 3
 Config/jupyter/feature: Cell progress
