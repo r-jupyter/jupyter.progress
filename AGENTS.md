@@ -71,3 +71,8 @@ checkout of [preview](https://github.com/r-jupyter/preview):
 `MEDIA_DIR=<folder> pixi run -e additional media` writes them to
 `<folder>/jupyter.progress/`. The code of the cells is in its
 `ui-tests/tests/articles.spec.ts`: change it with the article's.
+
+The code of `vignettes/articles/handler.Rmd` is a package in pieces: its named
+chunks run together, in the order `html`, `output`, `handler`, `use`, and `widget`
+takes the place of `output`. Its figure runs them, with
+`HANDLER_ARTICLE=<path of handler.Rmd>` next to `MEDIA_DIR`.

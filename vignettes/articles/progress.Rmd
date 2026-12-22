@@ -133,6 +133,8 @@ progressr::with_progress(
 )
 ```
 
+To show progress in a way of your own, [write a handler](handler.html).
+
 ## When nothing shows
 
 - **The extension is missing.** `jupyter::jupyter_sitrep()` says what works in this
