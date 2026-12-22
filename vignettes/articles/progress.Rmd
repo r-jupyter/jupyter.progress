@@ -1,0 +1,142 @@
+---
+title: "Showing progress"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+R packages already say how far they got: purrr with `.progress = TRUE`, cli with
+its progress bars, and any code that uses
+[progressr](https://progressr.futureverse.org). jupyter.progress shows it in
+JupyterLab, rather than as text in the cell's output, and leaves nothing in the
+notebook.
+
+## Turn it on
+
+In the first cell of the notebook:
+
+```{r}
+jupyter::setup("progress")
+```
+
+or, without the [jupyter](https://r-jupyter.github.io/jupyter/) package:
+
+```{r}
+jupyter.progress::use_progress()
+```
+
+Then run code that reports progress. A bar fills along the bottom of the cell, and
+goes when the code ends:
+
+```{r}
+purrr::walk(1:100, \(i) Sys.sleep(0.1), .progress = TRUE)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/cell-light.png",
+  dark = "figures/cell-dark.png",
+  alt = "A notebook whose second cell is still running, with a thin blue bar along the bottom edge of its code"
+)
+```
+
+Hover over the bar for the message and the time. cli, and so purrr, waits two
+seconds before it shows progress.
+
+## Choose where it shows
+
+| Where | Setting | When it suits |
+| --- | --- | --- |
+| On the cell | `"cell"` | Always: it is discreet, and next to the code. |
+| [In a notification](https://r-jupyter.github.io/jupyter.notifications/articles/progress.html) | `"notifications"` | Long computations: it stays in sight from another notebook, and says how the computation ended. It shows after 5 seconds. |
+| [In the status bar](https://r-jupyter.github.io/jupyter.statusbar/articles/progress.html) | `"statusbar"` | Long notebooks: it stays in sight when the cell scrolls away. |
+
+Give one or several to `setup()`, for the session:
+
+```{r}
+jupyter::setup(progress = c("cell", "notifications"))
+```
+
+or to `cell_progress()`, for the current cell only. The next cell shows progress as
+the session does, even if this one fails:
+
+```{r}
+jupyter.progress::cell_progress(c("cell", "notifications", "statusbar"))
+purrr::walk(1:100, \(i) Sys.sleep(0.1), .progress = TRUE)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/everywhere-light.png",
+  dark = "figures/everywhere-dark.png",
+  alt = "The same progress in three places: a bar on the running cell, a notification with a bar at the bottom right, and a small bar with a percentage in the status bar"
+)
+```
+
+`cell_progress("none")` shows no progress for the cell.
+
+Notifications and the status bar need their own packages:
+
+```{r}
+pak::pak(c(
+  "r-jupyter/jupyter.notifications",
+  "r-jupyter/jupyter.statusbar"
+))
+```
+
+## Report progress from your code
+
+With progressr, create a progressor with the number of steps, and call it after
+each one, with a message if you like:
+
+```{r}
+fit_models <- function(n) {
+  p <- progressr::progressor(n)
+  for (i in seq_len(n)) {
+    Sys.sleep(0.1)
+    p(sprintf("Model %d", i))
+  }
+}
+fit_models(100)
+```
+
+This suits packages too: the code says how far it got, and the people who run it
+choose where they see it. In a terminal, they use another progressr handler.
+
+## More control
+
+`use_progress()` does three things, which you can also do by hand to choose the
+arguments of the handlers:
+
+```{r}
+# Show the progress of any code, without with_progress()
+progressr::handlers(global = TRUE)
+# Where, with a title, and after how many seconds
+progressr::handlers(
+  jupyter.progress::handler_jupyter(),
+  jupyter.progress::handler_jupyter_notification(
+    "Fitting models",
+    enable_after = 10
+  )
+)
+# Send cli's progress bars, and purrr's, to progressr
+options(cli.progress_handlers = "progressr")
+```
+
+For one expression, use `progressr::with_progress()`:
+
+```{r}
+progressr::with_progress(
+  fit_models(100),
+  handlers = jupyter.progress::handler_jupyter_statusbar("Fitting models")
+)
+```
+
+## When nothing shows
+
+- **The extension is missing.** `jupyter::jupyter_sitrep()` says what works in this
+  notebook, and [The JupyterLab extension](extension.html) how to install it.
+- **`use_progress()` fails about condition handlers.** progressr can't be turned on
+  inside `suppressMessages()` or `try()`: call it on its own.
+- **The computation is short.** Each place waits before it shows progress.
