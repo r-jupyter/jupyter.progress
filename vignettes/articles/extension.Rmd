@@ -1,0 +1,39 @@
+---
+title: "The JupyterLab extension"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+jupyter.progress reports progress from R, where the kernel runs.
+[jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress), a
+JupyterLab extension, draws it where JupyterLab runs, along the bottom edge of
+the cell that runs the code. [Showing progress](progress.html) shows what it
+looks like, and how to turn it on.
+
+## Both sides
+
+```{r, echo = FALSE}
+jupyter.pkgdown::extension_card("jupyter.progress")
+```
+
+`jupyter::jupyter_sitrep()` checks both sides from a notebook: whether the
+package is installed where the kernel runs, and whether JupyterLab announced the
+capability, with a protocol the package speaks.
+
+Progress in notifications and in the status bar is shown by the extensions of
+[jupyter.notifications](https://r-jupyter.github.io/jupyter.notifications/articles/extension.html)
+and
+[jupyter.statusbar](https://r-jupyter.github.io/jupyter.statusbar/articles/extension.html).
+
+## Without the extension
+
+The bar is not shown, and R code runs the same.
+
+## The protocol
+
+R and the extension talk over a comm, `r-jupyter.progress`, with a versioned
+protocol that doesn't depend on R: other kernels can speak it. The extension
+defines it, in
+[PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-r-progress/blob/main/PROTOCOL.md).

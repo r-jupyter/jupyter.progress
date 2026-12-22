@@ -56,3 +56,18 @@ checks it.
   progressr; the reporter doesn't know comms.
 - `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.
+
+## The website
+
+https://r-jupyter.github.io/jupyter.progress/, built by pkgdown with the
+r-jupyter template,
+[jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown), and published
+by the pkgdown workflow from main. `_pkgdown.yml` holds only what is this
+package's own: its URL, reference sections and articles.
+
+The figures of `vignettes/articles/progress.Rmd`, in light and dark, are
+taken by the preview, which has the packages and extensions together, in a
+checkout of [preview](https://github.com/r-jupyter/preview):
+`MEDIA_DIR=<folder> pixi run -e additional media` writes them to
+`<folder>/jupyter.progress/`. The code of the cells is in its
+`ui-tests/tests/articles.spec.ts`: change it with the article's.
