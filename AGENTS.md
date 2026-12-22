@@ -13,7 +13,10 @@ draws the bar.
 
 - `R/handler.R`: `handler_jupyter()`, and the progressr reporter, which hands
   progress to a renderer.
+- `R/renderer.R`: what a renderer is.
 - `R/cell.R`: the cell's renderer: one comm for each progress.
+- `R/notification.R`: the notifications' renderer, through
+  jupyter.notifications, which is suggested.
 
 ## Build and check
 
@@ -43,7 +46,7 @@ checks it.
 - The package uses the kernel only through
   [hera](https://github.com/r-jupyter/hera)'s exported functions. Tests use
   `hera::local_mock_kernel()`.
-- Renderers (`R/cell.R`) don't know progressr; the reporter doesn't know
-  comms. The status bar and notifications would be other renderers.
+- Renderers (`R/cell.R`, `R/notification.R`) don't know progressr; the
+  reporter doesn't know comms. The status bar would be another renderer.
 - `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.

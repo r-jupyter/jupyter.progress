@@ -241,3 +241,21 @@ test_that("a failing update ends the progress and closes its comm", {
     c("open", "close")
   )
 })
+
+test_that("an update after an interrupt doesn't start the progress again", {
+  # What progressr's global handler sends after an error or an interrupt.
+  kernel <- hera::local_mock_kernel()
+  reporter <- progress_reporter(cell_renderer())
+  config <- list(max_steps = 3L)
+  state <- function(step) list(step = step, message = "", enabled = TRUE)
+
+  reporter$initiate(config, state(0L))
+  reporter$update(config, state(1L))
+  reporter$interrupt()
+  reporter$update(config, state(2L))
+  reporter$finish(config, state(2L))
+  expect_length(kernel$comms("r-jupyter.progress"), 1)
+
+  reporter$initiate(config, state(0L))
+  expect_length(kernel$comms("r-jupyter.progress"), 2)
+})

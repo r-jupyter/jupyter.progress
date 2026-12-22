@@ -55,6 +55,21 @@ progressr decides when to show progress, and how often: the handler takes
 its usual arguments, such as `enable_after` and `interval`. cli waits two
 seconds before showing a bar (`cli.progress_show_after`).
 
+### Long computations
+
+`handler_jupyter_notification()` shows progress as a notification, with the
+[jupyter.notifications](https://r-jupyter.github.io/jupyter.notifications/)
+package and its extension. It stays in sight when the cell doesn't, and says
+how the computation ended. Use it next to the cell's bar: it shows only when
+the progress lasts more than `enable_after` seconds, 5 by default.
+
+```r
+progressr::handlers(
+  jupyter.progress::handler_jupyter(),
+  jupyter.progress::handler_jupyter_notification("Fitting models")
+)
+```
+
 ## How it works
 
 Each progress is a comm opened while the cell runs, and sent with the cell's
@@ -72,5 +87,5 @@ it knows no language, and other kernels can speak it.
   progressr's own `handler_callback()` does the same.
 - cli's bar names, such as purrr's `.progress = "Downloading"`, don't reach
   progressr's handlers: the bar shows the steps, without the name.
-- Only the cell's progress for now: the status bar and notifications are
-  planned in the [roadmap](https://github.com/r-jupyter/roadmap).
+- No progress in the status bar yet: it is planned in the
+  [roadmap](https://github.com/r-jupyter/roadmap).

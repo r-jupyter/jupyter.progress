@@ -86,25 +86,108 @@ handler_jupyter <- function(
   )
 }
 
+#' Show progress as a Jupyter notification
+#'
+#' @description
+#' `handler_jupyter_notification()` is a
+#' [progressr](https://progressr.futureverse.org) handler that shows progress
+#' as a notification of the frontend, with the
+#' [jupyter.notifications](https://r-jupyter.github.io/jupyter.notifications/)
+#' package and its JupyterLab extension. It is for long computations: the
+#' notification stays in sight when the cell scrolls away or another notebook
+#' is current, and tells how the computation ended.
+#'
+#' It works next to [handler_jupyter()], which shows progress on the cell:
+#'
+#' ```r
+#' progressr::handlers(global = TRUE)
+#' progressr::handlers(
+#'   jupyter.progress::handler_jupyter(),
+#'   jupyter.progress::handler_jupyter_notification()
+#' )
+#' ```
+#'
+#' @details
+#' The notification shows once the progress has lasted `enable_after`
+#' seconds, at its next step: short computations don't notify. When the
+#' progress ends, the notification says so, with the time it took. When an
+#' error or an interrupt stops it, the notification becomes an error. An
+#' error that the code catches, as with [try()], is not one that progressr
+#' reports: the progress then ends as if it were done.
+#'
+#' Where notifications can't show, as in a terminal, or with a frontend that
+#' says it doesn't show them, the handler shows nothing.
+#'
+#' @param title What the notification calls the computation, a string.
+#' @param enable_after How long a progress lasts before it shows, in seconds.
+#' @param interval The shortest time between two updates, in seconds.
+#' @param ... Other arguments of [progressr::make_progression_handler()],
+#'   except `target`.
+#' @inheritParams handler_jupyter
+#'
+#' @returns A progressr handler, to pass to [progressr::handlers()] or
+#'   [progressr::with_progress()].
+#'
+#' @examplesIf requireNamespace("jupyter.notifications", quietly = TRUE)
+#' progressr::with_progress(
+#'   {
+#'     p <- progressr::progressor(steps = 5)
+#'     for (i in 1:5) {
+#'       Sys.sleep(0.1)
+#'       p(sprintf("Model %d", i))
+#'     }
+#'   },
+#'   handlers = handler_jupyter_notification("Fitting", enable_after = 0)
+#' )
+#'
+#' @export
+handler_jupyter_notification <- function(
+  title = "Running R code",
+  enable_after = 5,
+  interval = 0.5,
+  intrusiveness = getOption("progressr.intrusiveness.gui", 1),
+  ...
+) {
+  rlang::check_installed(
+    "jupyter.notifications",
+    reason = "to show progress as a notification."
+  )
+  if (!rlang::is_string(title)) {
+    cli::cli_abort("{.arg title} must be a single string.")
+  }
+  reporter <- progress_reporter(notification_renderer(title))
+  progressr::make_progression_handler(
+    "jupyter_notification",
+    reporter,
+    enable_after = enable_after,
+    intrusiveness = intrusiveness,
+    interval = interval,
+    target = "gui",
+    ...
+  )
+}
+
 # A progressr reporter, which hands the progress progressr reports to a
-# renderer (see R/cell.R). progressr calls it with the state of one progress
+# renderer (see R/renderer.R). progressr calls it with the state of one progress
 # at a time. Its `enabled` state is false until `enable_after` has passed:
 # the progress starts showing then.
 progress_reporter <- function(renderer) {
   progress <- NULL
   failed <- FALSE
+  started <- NULL
 
   values <- function(config, state) {
     total <- config$max_steps
     list(
       total = if (length(total) == 1L && total > 0) total,
       value = state$step %||% 0L,
-      message = paste(state$message, collapse = "\n")
+      message = paste(state$message, collapse = "\n"),
+      started = started
     )
   }
 
   show <- function(config, state) {
-    if (!isTRUE(state$enabled) || failed) {
+    if (!isTRUE(state$enabled) || failed || is.null(started)) {
       return(invisible())
     }
     if (is.null(progress)) {
@@ -117,8 +200,11 @@ progress_reporter <- function(renderer) {
     }
   }
 
+  # Nothing starts again until the next initiate: progressr's global handler
+  # sends another update after an error or an interrupt.
   end <- function(status) {
     failed <<- FALSE
+    started <<- NULL
     if (!is.null(progress)) {
       renderer$end(progress, status)
       progress <<- NULL
@@ -129,6 +215,8 @@ progress_reporter <- function(renderer) {
     reset = function(...) end("aborted"),
     initiate = function(config, state, ...) {
       end("aborted")
+      # progressr's first timestamp becomes the one of the first step.
+      started <<- Sys.time()
       show(config, state)
     },
     update = function(config, state, ...) show(config, state),

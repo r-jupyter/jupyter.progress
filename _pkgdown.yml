@@ -11,3 +11,4 @@ reference:
     desc: Show the progress of R code on the Jupyter cell that runs it.
     contents:
       - handler_jupyter
+      - handler_jupyter_notification
