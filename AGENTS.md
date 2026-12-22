@@ -11,7 +11,7 @@ JupyterLab extension
 [jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress)
 draws the bar.
 
-- `R/handler.R`: `handler_jupyter()`, and the progressr reporter, which hands
+- `R/handler.R`: `handler_jupyter_cell()`, and the progressr reporter, which hands
   progress to a renderer.
 - `R/use_progress.R`: `use_progress()`, which turns progress on, for
   `jupyter::setup("progress")` (`Config/jupyter/setup` in DESCRIPTION), and

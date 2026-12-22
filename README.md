@@ -55,7 +55,7 @@ session, and let cli send its bars to progressr:
 
 ```r
 progressr::handlers(global = TRUE)
-progressr::handlers(jupyter.progress::handler_jupyter())
+progressr::handlers(jupyter.progress::handler_jupyter_cell())
 options(cli.progress_handlers = "progressr")
 ```
 
@@ -87,7 +87,7 @@ the progress lasts more than `enable_after` seconds, 5 by default.
 
 ```r
 progressr::handlers(
-  jupyter.progress::handler_jupyter(),
+  jupyter.progress::handler_jupyter_cell(),
   jupyter.progress::handler_jupyter_notification("Fitting models")
 )
 ```

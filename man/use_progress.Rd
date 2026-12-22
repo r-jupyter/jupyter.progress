@@ -9,7 +9,7 @@ use_progress(display = "cell")
 \arguments{
 \item{display}{Where progress shows, one or more of:
 \itemize{
-\item \code{"cell"}: a bar on the cell, with \code{\link[=handler_jupyter]{handler_jupyter()}};
+\item \code{"cell"}: a bar on the cell, with \code{\link[=handler_jupyter_cell]{handler_jupyter_cell()}};
 \item \code{"notifications"}: a notification, with
 \code{\link[=handler_jupyter_notification]{handler_jupyter_notification()}};
 \item \code{"statusbar"}: an item of the status bar, with

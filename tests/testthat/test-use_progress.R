@@ -15,7 +15,7 @@ handler_names <- function() {
 test_that("use_progress() shows progress on the cell, cli's too", {
   local_use_progress()
   expect_invisible(use_progress())
-  expect_equal(handler_names(), "jupyter_progression_handler")
+  expect_equal(handler_names(), "jupyter_cell_progression_handler")
   expect_equal(getOption("cli.progress_handlers"), "progressr")
 })
 
@@ -32,7 +32,7 @@ test_that("use_progress() uses the displays asked for, and only them", {
     )
   )
   use_progress("cell")
-  expect_equal(handler_names(), "jupyter_progression_handler")
+  expect_equal(handler_names(), "jupyter_cell_progression_handler")
 })
 
 test_that("use_progress() changes nothing when it fails", {
@@ -67,7 +67,7 @@ test_that("cell_progress() sets the handlers of the cell only", {
   cell_progress("none")
   expect_equal(set, list(progressr.handlers = list()))
   # The session's are left alone.
-  expect_equal(handler_names(), "jupyter_progression_handler")
+  expect_equal(handler_names(), "jupyter_cell_progression_handler")
 
   expect_error(cell_progress("toast"), "must be one of")
   expect_error(cell_progress(c("none", "cell")), "must be one of")

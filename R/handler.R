@@ -1,7 +1,7 @@
 #' Show progress on the Jupyter cell that runs the code
 #'
 #' @description
-#' `handler_jupyter()` is a [progressr](https://progressr.futureverse.org)
+#' `handler_jupyter_cell()` is a [progressr](https://progressr.futureverse.org)
 #' handler that shows progress as a thin bar along the bottom edge of the
 #' input of the cell that runs the code, in a Jupyter frontend with the
 #' [jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress)
@@ -13,7 +13,7 @@
 #'
 #' ```r
 #' progressr::handlers(global = TRUE)
-#' progressr::handlers(jupyter.progress::handler_jupyter())
+#' progressr::handlers(jupyter.progress::handler_jupyter_cell())
 #' ```
 #'
 #' Progress bars of [cli](https://cli.r-lib.org), such as those of purrr's
@@ -66,18 +66,18 @@
 #'       p(sprintf("Step %d", i))
 #'     }
 #'   },
-#'   handlers = handler_jupyter()
+#'   handlers = handler_jupyter_cell()
 #' )
 #'
 #' @export
-handler_jupyter <- function(
+handler_jupyter_cell <- function(
   intrusiveness = getOption("progressr.intrusiveness.gui", 1),
   interval = getOption("progressr.interval", 0.1),
   ...
 ) {
   reporter <- progress_reporter(cell_renderer())
   progressr::make_progression_handler(
-    "jupyter",
+    "jupyter_cell",
     reporter,
     intrusiveness = intrusiveness,
     interval = interval,
@@ -97,12 +97,12 @@ handler_jupyter <- function(
 #' notification stays in sight when the cell scrolls away or another notebook
 #' is current, and tells how the computation ended.
 #'
-#' It works next to [handler_jupyter()], which shows progress on the cell:
+#' It works next to [handler_jupyter_cell()], which shows progress on the cell:
 #'
 #' ```r
 #' progressr::handlers(global = TRUE)
 #' progressr::handlers(
-#'   jupyter.progress::handler_jupyter(),
+#'   jupyter.progress::handler_jupyter_cell(),
 #'   jupyter.progress::handler_jupyter_notification()
 #' )
 #' ```
@@ -123,7 +123,7 @@ handler_jupyter <- function(
 #' @param interval The shortest time between two updates, in seconds.
 #' @param ... Other arguments of [progressr::make_progression_handler()],
 #'   except `target`.
-#' @inheritParams handler_jupyter
+#' @inheritParams handler_jupyter_cell
 #'
 #' @returns A progressr handler, to pass to [progressr::handlers()] or
 #'   [progressr::with_progress()].
@@ -182,7 +182,7 @@ handler_jupyter_notification <- function(
 #' ```r
 #' progressr::handlers(global = TRUE)
 #' progressr::handlers(
-#'   jupyter.progress::handler_jupyter(),
+#'   jupyter.progress::handler_jupyter_cell(),
 #'   jupyter.progress::handler_jupyter_statusbar()
 #' )
 #' ```

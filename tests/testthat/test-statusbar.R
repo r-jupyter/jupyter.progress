@@ -85,7 +85,7 @@ test_that("the three handlers show the same progress", {
   count_steps(
     3,
     list(
-      handler_jupyter(interval = 0),
+      handler_jupyter_cell(interval = 0),
       handler_jupyter_notification(enable_after = 0, interval = 0),
       in_statusbar()
     )

@@ -27,7 +27,7 @@
 #' example.
 #'
 #' @param display Where progress shows, one or more of:
-#'   * `"cell"`: a bar on the cell, with [handler_jupyter()];
+#'   * `"cell"`: a bar on the cell, with [handler_jupyter_cell()];
 #'   * `"notifications"`: a notification, with
 #'     [handler_jupyter_notification()];
 #'   * `"statusbar"`: an item of the status bar, with
@@ -105,7 +105,7 @@ display_handlers <- function(display) {
   lapply(unique(display), function(display) {
     switch(
       display,
-      cell = handler_jupyter(),
+      cell = handler_jupyter_cell(),
       notifications = handler_jupyter_notification(),
       statusbar = handler_jupyter_statusbar()
     )
