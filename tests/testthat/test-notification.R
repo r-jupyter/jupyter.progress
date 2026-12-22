@@ -123,7 +123,7 @@ test_that("the cell and a notification show the same progress", {
   kernel <- hera::local_mock_kernel()
   local_progress()
 
-  count_steps(3, list(handler_jupyter(interval = 0), notifier()))
+  count_steps(3, list(handler_jupyter_cell(interval = 0), notifier()))
 
   expect_length(progress_messages(kernel), 1)
   expect_length(notifications(kernel), 1)

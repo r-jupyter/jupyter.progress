@@ -44,7 +44,7 @@ It works next to the other handlers:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{progressr::handlers(global = TRUE)
 progressr::handlers(
-  jupyter.progress::handler_jupyter(),
+  jupyter.progress::handler_jupyter_cell(),
   jupyter.progress::handler_jupyter_statusbar()
 )
 }\if{html}{\out{</div>}}

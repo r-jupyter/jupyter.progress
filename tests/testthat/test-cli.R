@@ -19,7 +19,7 @@ test_that("cli's progress bars show, routed through progressr", {
       }
       f()
     },
-    handlers = handler_jupyter(interval = 0)
+    handlers = handler_jupyter_cell(interval = 0)
   )
 
   comms <- progress_messages(kernel)
@@ -55,7 +55,7 @@ test_that("cli bars without a total are indeterminate", {
       }
       f()
     },
-    handlers = handler_jupyter(interval = 0)
+    handlers = handler_jupyter_cell(interval = 0)
   )
 
   sent <- progress_messages(kernel)[[1]]

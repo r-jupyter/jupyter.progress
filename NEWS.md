@@ -15,7 +15,7 @@
 * An error or an interrupt no longer makes the progress start again for an
   instant, with progressr's global handler.
 
-* `handler_jupyter()`, a progressr handler that shows progress as a thin bar
+* `handler_jupyter_cell()`, a progressr handler that shows progress as a thin bar
   on the Jupyter cell that runs the code, with the jupyterlab-r-progress
   extension. cli's bars show too, once routed through progressr.
 * The package declares its feature in its `DESCRIPTION`, with the

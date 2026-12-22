@@ -16,7 +16,7 @@ local_progress <- function(.local_envir = parent.frame()) {
   )
 }
 
-count_steps <- function(n, handler = handler_jupyter(interval = 0)) {
+count_steps <- function(n, handler = handler_jupyter_cell(interval = 0)) {
   progressr::with_progress(
     {
       p <- progressr::progressor(steps = n)

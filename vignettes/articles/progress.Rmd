@@ -114,7 +114,7 @@ arguments of the handlers:
 progressr::handlers(global = TRUE)
 # Where, with a title, and after how many seconds
 progressr::handlers(
-  jupyter.progress::handler_jupyter(),
+  jupyter.progress::handler_jupyter_cell(),
   jupyter.progress::handler_jupyter_notification(
     "Fitting models",
     enable_after = 10

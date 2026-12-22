@@ -38,11 +38,11 @@ package and its JupyterLab extension. It is for long computations: the
 notification stays in sight when the cell scrolls away or another notebook
 is current, and tells how the computation ended.
 
-It works next to \code{\link[=handler_jupyter]{handler_jupyter()}}, which shows progress on the cell:
+It works next to \code{\link[=handler_jupyter_cell]{handler_jupyter_cell()}}, which shows progress on the cell:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{progressr::handlers(global = TRUE)
 progressr::handlers(
-  jupyter.progress::handler_jupyter(),
+  jupyter.progress::handler_jupyter_cell(),
   jupyter.progress::handler_jupyter_notification()
 )
 }\if{html}{\out{</div>}}

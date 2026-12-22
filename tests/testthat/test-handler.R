@@ -33,7 +33,7 @@ test_that("updates are sent at most every `interval` seconds", {
   kernel <- hera::local_mock_kernel()
   local_progress()
 
-  count_steps(1000, handler_jupyter(interval = 60))
+  count_steps(1000, handler_jupyter_cell(interval = 60))
 
   sent <- progress_messages(kernel)[[1]]
   methods <- vapply(sent, function(m) m$method %||% m$type, character(1))
@@ -51,7 +51,7 @@ test_that("a progress without a total is indeterminate", {
       p <- progressr::progressor(steps = 0)
       p(amount = 0, message = "Working")
     },
-    handlers = handler_jupyter(interval = 0)
+    handlers = handler_jupyter_cell(interval = 0)
   )
 
   sent <- progress_messages(kernel)[[1]]
@@ -84,7 +84,7 @@ test_that("an error ends the progress as aborted", {
         p()
         stop("boom")
       },
-      handlers = handler_jupyter(interval = 0)
+      handlers = handler_jupyter_cell(interval = 0)
     ),
     "boom"
   )
@@ -107,7 +107,7 @@ test_that("a progress that ends early is aborted", {
       p <- progressr::progressor(steps = 10)
       p()
     },
-    handlers = handler_jupyter(interval = 0)
+    handlers = handler_jupyter_cell(interval = 0)
   )
 
   sent <- progress_messages(kernel)[[1]]
@@ -129,7 +129,7 @@ test_that("a frontend that closes the comm doesn't stop the code", {
       p()
       "done"
     },
-    handlers = handler_jupyter(interval = 0)
+    handlers = handler_jupyter_cell(interval = 0)
   )
 
   expect_equal(result, "done")
@@ -145,7 +145,7 @@ test_that("enable_after delays the progress, and short ones never show", {
   kernel <- hera::local_mock_kernel()
   local_progress()
 
-  count_steps(3, handler_jupyter(interval = 0, enable_after = 60))
+  count_steps(3, handler_jupyter_cell(interval = 0, enable_after = 60))
 
   expect_length(kernel$comms("r-jupyter.progress"), 0)
 })
@@ -158,9 +158,9 @@ test_that("outside a kernel, the handler shows nothing and lets code run", {
 })
 
 test_that("the handler is a progressr handler", {
-  handler <- handler_jupyter()
+  handler <- handler_jupyter_cell()
   expect_s3_class(handler, "progression_handler")
-  expect_s3_class(handler, "jupyter_progression_handler")
+  expect_s3_class(handler, "jupyter_cell_progression_handler")
 })
 
 test_that("loading the package changes neither progressr nor cli", {
@@ -181,7 +181,7 @@ test_that("an update sends only what changed", {
       p(amount = 0, message = "Working")
       p(amount = 0, message = "Working")
     },
-    handlers = handler_jupyter(interval = 0)
+    handlers = handler_jupyter_cell(interval = 0)
   )
 
   sent <- progress_messages(kernel)[[1]]
