@@ -14,7 +14,8 @@ draws the bar.
 - `R/handler.R`: `handler_jupyter()`, and the progressr reporter, which hands
   progress to a renderer.
 - `R/use_progress.R`: `use_progress()`, which turns progress on, for
-  `jupyter::setup("progress")` (`Config/jupyter/setup` in DESCRIPTION).
+  `jupyter::setup("progress")` (`Config/jupyter/setup` in DESCRIPTION), and
+  `cell_progress()`, for one cell.
 - `R/renderer.R`: what a renderer is.
 - `R/cell.R`: the cell's renderer: one comm for each progress.
 - `R/notification.R`: the notifications' renderer, through
@@ -38,7 +39,7 @@ checks it.
 - The package integrates progressr with Jupyter: it is not another progress
   framework. No progress API of its own beyond the handler.
 - Loading the package changes no option and no handler, of progressr or cli:
-  only `use_progress()` does.
+  only `use_progress()` and `cell_progress()` do.
 - The protocol is documented with the extension, in its
   [PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-r-progress/blob/main/PROTOCOL.md),
   because it doesn't depend on R. This package implements it

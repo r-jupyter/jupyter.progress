@@ -35,6 +35,8 @@ progressr's current ones;
 \item sends the progress bars of cli, such as those of purrr, to progressr.
 }
 
+\code{\link[=cell_progress]{cell_progress()}} chooses where progress shows for one cell.
+
 To choose the title of a notification, or how long a progress lasts before
 it shows, call \code{\link[progressr:handlers]{progressr::handlers()}} afterwards, with the handlers and
 their arguments.

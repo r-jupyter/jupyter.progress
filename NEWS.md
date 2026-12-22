@@ -1,5 +1,7 @@
 # jupyter.progress 0.0.0.9000
 
+* `cell_progress()` chooses where progress shows for the current cell.
+
 * `use_progress()` turns progress on for the session, where you choose. It is
   what `jupyter::setup("progress")` calls.
 

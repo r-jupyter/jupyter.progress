@@ -46,3 +46,34 @@ test_that("use_progress() changes nothing when it fails", {
   expect_null(getOption("progressr.handlers"))
   expect_null(getOption("cli.progress_handlers"))
 })
+
+test_that("cell_progress() sets the handlers of the cell only", {
+  skip_if_not_installed("jupyter.statusbar")
+  local_use_progress()
+  local_mocked_bindings(has_global_handler = function() TRUE)
+  set <- NULL
+  local_mocked_bindings(
+    cell_options = function(...) set <<- list(...),
+    .package = "hera"
+  )
+  use_progress()
+
+  expect_invisible(cell_progress("statusbar"))
+  expect_named(set, "progressr.handlers")
+  expect_s3_class(
+    set$progressr.handlers[[1]],
+    "jupyter_statusbar_progression_handler"
+  )
+  cell_progress("none")
+  expect_equal(set, list(progressr.handlers = list()))
+  # The session's are left alone.
+  expect_equal(handler_names(), "jupyter_progression_handler")
+
+  expect_error(cell_progress("toast"), "must be one of")
+  expect_error(cell_progress(c("none", "cell")), "must be one of")
+})
+
+test_that("cell_progress() needs progress to be on for the session", {
+  local_mocked_bindings(has_global_handler = function() FALSE)
+  expect_error(cell_progress("cell"), "isn't on for this session")
+})
