@@ -23,7 +23,8 @@ Imports:
     cli,
     hera (>= 1.0.0),
     progressr (>= 0.15.0),
-    rlang
+    rlang,
+    utils
 Suggests:
     jsonlite,
     jupyter.notifications,

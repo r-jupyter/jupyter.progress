@@ -106,23 +106,22 @@ choose where they see it. In a terminal, they use another progressr handler.
 
 ## More control
 
-`use_progress()` does three things, which you can also do by hand to choose the
-arguments of the handlers:
+Give the handlers themselves to choose their arguments, such as the title of a
+notification, and after how many seconds it shows:
 
 ```{r}
-# Show the progress of any code, without with_progress()
-progressr::handlers(global = TRUE)
-# Where, with a title, and after how many seconds
-progressr::handlers(
-  jupyter.progress::handler_jupyter_cell(),
-  jupyter.progress::handler_jupyter_notification(
-    "Fitting models",
-    enable_after = 10
+jupyter::setup(
+  progress = c(
+    "cell",
+    jupyter.progress::handler_jupyter_notification(
+      "Fitting models",
+      enable_after = 10
+    )
   )
 )
-# Send cli's progress bars, and purrr's, to progressr
-options(cli.progress_handlers = "progressr")
 ```
+
+`cell_progress()` takes them too.
 
 For one expression, use `progressr::with_progress()`:
 
@@ -133,7 +132,8 @@ progressr::with_progress(
 )
 ```
 
-To show progress in a way of your own, [write a handler](handler.html).
+To show progress in a way of your own, [write a handler](handler.html), in a package
+that `setup()` then finds by its name.
 
 ## When nothing shows
 

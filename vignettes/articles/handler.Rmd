@@ -7,12 +7,12 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
 jupyter.progress shows progress on the cell, in a notification or in the status
-bar. A package of your own can show it another way, and doesn't need to know
-jupyter.progress, nor to come with a JupyterLab extension: a notebook already
-shows HTML in the output of a cell, and R can replace it while the cell runs.
+bar. A package of your own can show it another way, and doesn't need to come with a
+JupyterLab extension: a notebook already shows HTML in the output of a cell, and R
+can replace it while the cell runs.
 
 This article writes such a package, htmlprogress, which shows a line of HTML
-below the cell:
+below the cell, with `jupyter::setup(progress = "htmlprogress")`:
 
 ```{r, echo = FALSE, eval = TRUE}
 jupyter.pkgdown::jupyterlab_screenshot(
@@ -162,41 +162,43 @@ Three conditions decide whether to show anything:
 
 ## Turning it on
 
-The handler works as those of jupyter.progress do. For the session, with cli's
-progress bars, and so purrr's:
+Name the function in the `DESCRIPTION` of the package, and export it:
 
-```{r use}
-use_html_progress <- function() {
-  progressr::handlers(global = TRUE)
-  progressr::handlers(handler_html())
-  options(cli.progress_handlers = "progressr")
-  invisible()
-}
+```
+Config/jupyter.progress/handler: handler_html
 ```
 
-People who use your package then write, in the first cell of a notebook:
+jupyter.progress then finds it by the name of the package. People who use it write,
+in the first cell of a notebook:
 
 ```{r}
-htmlprogress::use_html_progress()
+jupyter::setup(progress = "htmlprogress")
 ```
 
-`jupyter::setup()` doesn't know about it: it turns on the packages that work with
-a JupyterLab extension.
-
-Or for one cell, once progress is on, with this package or with
-`jupyter::setup("progress")`:
+or show it next to another, here a notification for long computations:
 
 ```{r}
-hera::cell_options(progressr.handlers = list(htmlprogress::handler_html()))
+jupyter::setup(progress = c("htmlprogress", "notifications"))
 ```
 
-It also works next to others, here with a notification for long computations:
+or for one cell only, once progress is on:
 
 ```{r}
-progressr::handlers(
-  htmlprogress::handler_html(),
-  jupyter.progress::handler_jupyter_notification()
-)
+jupyter.progress::cell_progress("htmlprogress")
+```
+
+They can also give the handler, to choose its arguments:
+
+```{r}
+jupyter::setup(progress = htmlprogress::handler_html(enable_after = 5))
+```
+
+htmlprogress doesn't depend on jupyter.progress for that. Without it, its handler
+works as any other of progressr:
+
+```{r}
+progressr::handlers(global = TRUE)
+progressr::handlers(htmlprogress::handler_html())
 ```
 
 ## Keeping the cell's output

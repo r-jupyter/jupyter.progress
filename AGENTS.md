@@ -15,7 +15,9 @@ draws the bar.
   progress to a renderer.
 - `R/use_progress.R`: `use_progress()`, which turns progress on, for
   `jupyter::setup("progress")` (`Config/jupyter/setup` in DESCRIPTION), and
-  `cell_progress()`, for one cell.
+  `cell_progress()`, for one cell. They find the handlers of other packages by
+  the `Config/jupyter.progress/handler` field of their DESCRIPTION: this package
+  names none.
 - `R/renderer.R`: what a renderer is.
 - `R/cell.R`: the cell's renderer: one comm for each progress.
 - `R/notification.R`: the notifications' renderer, through
@@ -73,6 +75,6 @@ checkout of [preview](https://github.com/r-jupyter/preview):
 `ui-tests/tests/articles.spec.ts`: change it with the article's.
 
 The code of `vignettes/articles/handler.Rmd` is a package in pieces: its named
-chunks run together, in the order `html`, `output`, `handler`, `use`, and `widget`
+chunks run together, in the order `html`, `output`, `handler`, and `widget`
 takes the place of `output`. Its figure runs them, with
 `HANDLER_ARTICLE=<path of handler.Rmd>` next to `MEDIA_DIR`.

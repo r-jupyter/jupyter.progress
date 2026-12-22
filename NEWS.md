@@ -1,5 +1,9 @@
 # jupyter.progress 0.0.0.9000
 
+* `use_progress()`, `cell_progress()` and `jupyter::setup(progress = )` also take
+  the name of a package that has a handler, which it names in its `DESCRIPTION`
+  with `Config/jupyter.progress/handler`, and progressr handlers.
+
 * `cell_progress()` chooses where progress shows for the current cell.
 
 * `use_progress()` turns progress on for the session, where you choose. It is

@@ -18,8 +18,21 @@
 #' [cell_progress()] chooses where progress shows for one cell.
 #'
 #' To choose the title of a notification, or how long a progress lasts before
-#' it shows, call [progressr::handlers()] afterwards, with the handlers and
-#' their arguments.
+#' it shows, give the handler, with its arguments, in place of a name.
+#'
+#' @section Handlers of other packages:
+#' A package can show progress its own way. It names the function that makes its
+#' handler in its `DESCRIPTION`:
+#'
+#' ```
+#' Config/jupyter.progress/handler: handler_html
+#' ```
+#'
+#' The function is exported, and works without arguments. The name of the package
+#' is then a `display`, as `"cell"` is: `use_progress("htmlprogress")`, or
+#' `jupyter::setup(progress = "htmlprogress")`. The article [Writing your own
+#' handler](https://r-jupyter.github.io/jupyter.progress/articles/handler.html)
+#' writes such a package.
 #'
 #' @details
 #' progressr can't be turned on for the session while condition handlers are
@@ -31,17 +44,20 @@
 #'   * `"notifications"`: a notification, with
 #'     [handler_jupyter_notification()];
 #'   * `"statusbar"`: an item of the status bar, with
-#'     [handler_jupyter_statusbar()].
+#'     [handler_jupyter_statusbar()];
+#'   * the name of an installed package that has a handler, see below;
+#'   * a progressr handler, such as
+#'     `handler_jupyter_notification("Fitting models")`.
 #'
 #' @returns `display`, invisibly.
 #'
 #' @examplesIf interactive()
 #' use_progress()
 #' use_progress(c("cell", "notifications"))
+#' use_progress(c("cell", handler_jupyter_notification("Fitting models")))
 #' @export
 use_progress <- function(display = "cell") {
-  display <- rlang::arg_match(display, displays, multiple = TRUE)
-  # First, so that nothing changes when a suggested package is missing.
+  # First, so that nothing changes when a package or its handler is missing.
   handlers <- display_handlers(display)
   # Fails while condition handlers are active: before the rest changes.
   register_global_handler()
@@ -57,32 +73,23 @@ use_progress <- function(display = "cell") {
 #' does. Progress must be on for the session, with [use_progress()] or
 #' `jupyter::setup("progress")`.
 #'
-#' It sets progressr's handlers with [hera::cell_options()]. To choose the
-#' arguments of the handlers for a cell, do the same:
-#'
-#' ```r
-#' hera::cell_options(progressr.handlers = list(
-#'   jupyter.progress::handler_jupyter_notification("Fitting models")
-#' ))
-#' ```
+#' It sets progressr's handlers with [hera::cell_options()].
 #'
 #' For one expression rather than a cell, see [progressr::with_progress()] and
 #' its `handlers` argument.
 #'
-#' @param display Where progress shows, one or more of `"cell"`,
-#'   `"notifications"` and `"statusbar"`, as for [use_progress()], or `"none"`
-#'   to show none.
+#' @param display Where progress shows, as for [use_progress()]: one or more of
+#'   `"cell"`, `"notifications"`, `"statusbar"`, names of packages that have a
+#'   handler, and progressr handlers. Or `"none"` to show none.
 #'
 #' @returns `display`, invisibly.
 #'
 #' @examplesIf hera::is_xeusr()
 #' use_progress()
 #' cell_progress("notifications")
+#' cell_progress(handler_jupyter_notification("Fitting models"))
 #' @export
 cell_progress <- function(display) {
-  if (!identical(display, "none")) {
-    display <- rlang::arg_match(display, displays, multiple = TRUE)
-  }
   handlers <- if (identical(display, "none")) {
     list()
   } else {
@@ -100,16 +107,86 @@ cell_progress <- function(display) {
 
 displays <- c("cell", "notifications", "statusbar")
 
-# The handler of each display, with its default arguments.
-display_handlers <- function(display) {
-  lapply(unique(display), function(display) {
-    switch(
-      display,
-      cell = handler_jupyter_cell(),
-      notifications = handler_jupyter_notification(),
-      statusbar = handler_jupyter_statusbar()
+# The handlers of `display`: names, progressr handlers, or a list of both, which
+# c() makes of them.
+display_handlers <- function(display, call = rlang::caller_env()) {
+  if (is_handler(display)) {
+    display <- list(display)
+  }
+  valid <- vapply(display, function(x) is_handler(x) || rlang::is_string(x), NA)
+  if (length(display) == 0L || !all(valid)) {
+    cli::cli_abort(
+      "{.arg display} must be made of strings and progressr handlers.",
+      call = call
     )
+  }
+  names <- vapply(
+    display,
+    function(x) if (is_handler(x)) NA_character_ else x,
+    ""
+  )
+  display <- display[is.na(names) | !duplicated(names)]
+  lapply(display, function(x) {
+    if (is_handler(x)) x else named_handler(x, call = call)
   })
+}
+
+is_handler <- function(x) {
+  inherits(x, "progression_handler")
+}
+
+# The handler of a display, with its default arguments.
+named_handler <- function(display, call = rlang::caller_env()) {
+  switch(
+    display,
+    cell = handler_jupyter_cell(),
+    notifications = handler_jupyter_notification(),
+    statusbar = handler_jupyter_statusbar(),
+    package_handler(display, call = call)
+  )
+}
+
+# The handler of another package, which names the function that makes it in its
+# DESCRIPTION, as packages name their setup function for jupyter.
+package_handler <- function(package, call = rlang::caller_env()) {
+  if (!rlang::is_installed(package)) {
+    cli::cli_abort(
+      c(
+        "Can't show progress with {.val {package}}.",
+        i = "It must be {.or {.val {displays}}}, or an installed package that has a handler."
+      ),
+      call = call
+    )
+  }
+  name <- handler_field(package)
+  if (is.na(name)) {
+    cli::cli_abort(
+      c(
+        "{.pkg {package}} doesn't have a handler to show progress.",
+        i = "A package names it in its {.file DESCRIPTION}: {.code Config/jupyter.progress/handler: <function>}."
+      ),
+      call = call
+    )
+  }
+  if (!name %in% getNamespaceExports(package)) {
+    cli::cli_abort(
+      "{.pkg {package}} names {.fn {name}} as its handler, but doesn't export it.",
+      call = call
+    )
+  }
+  handler <- getExportedValue(package, name)()
+  if (!is_handler(handler)) {
+    cli::cli_abort(
+      "{.fn {package}::{name}} must return a progressr handler.",
+      call = call
+    )
+  }
+  handler
+}
+
+handler_field <- function(package) {
+  field <- "Config/jupyter.progress/handler"
+  trimws(utils::packageDescription(package, fields = field))
 }
 
 has_global_handler <- function() {

@@ -50,8 +50,18 @@ For one cell, `cell_progress()` shows it elsewhere, or not at all with
 jupyter.progress::cell_progress("notifications")
 ```
 
-Or do it by hand, to choose the arguments of the handlers. Choose them for the
-session, and let cli send its bars to progressr:
+Both also take handlers, to choose their arguments, and the names of other
+packages that [show progress their own
+way](https://r-jupyter.github.io/jupyter.progress/articles/handler.html):
+
+```r
+jupyter::setup(
+  progress = jupyter.progress::handler_jupyter_notification("Fitting models")
+)
+```
+
+Or do it by hand. Choose the handlers for the session, and let cli send its bars
+to progressr:
 
 ```r
 progressr::handlers(global = TRUE)
