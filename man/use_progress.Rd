@@ -13,7 +13,10 @@ use_progress(display = "cell")
 \item \code{"notifications"}: a notification, with
 \code{\link[=handler_jupyter_notification]{handler_jupyter_notification()}};
 \item \code{"statusbar"}: an item of the status bar, with
-\code{\link[=handler_jupyter_statusbar]{handler_jupyter_statusbar()}}.
+\code{\link[=handler_jupyter_statusbar]{handler_jupyter_statusbar()}};
+\item the name of an installed package that has a handler, see below;
+\item a progressr handler, such as
+\code{handler_jupyter_notification("Fitting models")}.
 }}
 }
 \value{
@@ -38,17 +41,31 @@ progressr's current ones;
 \code{\link[=cell_progress]{cell_progress()}} chooses where progress shows for one cell.
 
 To choose the title of a notification, or how long a progress lasts before
-it shows, call \code{\link[progressr:handlers]{progressr::handlers()}} afterwards, with the handlers and
-their arguments.
+it shows, give the handler, with its arguments, in place of a name.
 }
 \details{
 progressr can't be turned on for the session while condition handlers are
 active: \code{use_progress()} fails within \code{\link[=suppressMessages]{suppressMessages()}} or \code{\link[=try]{try()}}, for
 example.
 }
+\section{Handlers of other packages}{
+
+A package can show progress its own way. It names the function that makes its
+handler in its \code{DESCRIPTION}:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{Config/jupyter.progress/handler: handler_html
+}\if{html}{\out{</div>}}
+
+The function is exported, and works without arguments. The name of the package
+is then a \code{display}, as \code{"cell"} is: \code{use_progress("htmlprogress")}, or
+\code{jupyter::setup(progress = "htmlprogress")}. The article \href{https://r-jupyter.github.io/jupyter.progress/articles/handler.html}{Writing your own handler}
+writes such a package.
+}
+
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 use_progress()
 use_progress(c("cell", "notifications"))
+use_progress(c("cell", handler_jupyter_notification("Fitting models")))
 \dontshow{\}) # examplesIf}
 }

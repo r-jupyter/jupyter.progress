@@ -7,9 +7,9 @@
 cell_progress(display)
 }
 \arguments{
-\item{display}{Where progress shows, one or more of \code{"cell"},
-\code{"notifications"} and \code{"statusbar"}, as for \code{\link[=use_progress]{use_progress()}}, or \code{"none"}
-to show none.}
+\item{display}{Where progress shows, as for \code{\link[=use_progress]{use_progress()}}: one or more of
+\code{"cell"}, \code{"notifications"}, \code{"statusbar"}, names of packages that have a
+handler, and progressr handlers. Or \code{"none"} to show none.}
 }
 \value{
 \code{display}, invisibly.
@@ -21,13 +21,7 @@ does. Progress must be on for the session, with \code{\link[=use_progress]{use_p
 \code{jupyter::setup("progress")}.
 }
 \details{
-It sets progressr's handlers with \code{\link[hera:cell_options]{hera::cell_options()}}. To choose the
-arguments of the handlers for a cell, do the same:
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{hera::cell_options(progressr.handlers = list(
-  jupyter.progress::handler_jupyter_notification("Fitting models")
-))
-}\if{html}{\out{</div>}}
+It sets progressr's handlers with \code{\link[hera:cell_options]{hera::cell_options()}}.
 
 For one expression rather than a cell, see \code{\link[progressr:with_progress]{progressr::with_progress()}} and
 its \code{handlers} argument.
@@ -36,5 +30,6 @@ its \code{handlers} argument.
 \dontshow{if (hera::is_xeusr()) withAutoprint(\{ # examplesIf}
 use_progress()
 cell_progress("notifications")
+cell_progress(handler_jupyter_notification("Fitting models"))
 \dontshow{\}) # examplesIf}
 }
