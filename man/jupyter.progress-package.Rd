@@ -11,7 +11,7 @@ A 'progressr' handler that shows the progress of R code running in the 'xeus-r' 
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://r-jupyter.github.io/jupyter.progress/}
+  \item \url{https://paon.science/jupyter.progress/}
   \item \url{https://github.com/r-jupyter/jupyter.progress}
   \item Report bugs at \url{https://github.com/r-jupyter/jupyter.progress/issues}
 }

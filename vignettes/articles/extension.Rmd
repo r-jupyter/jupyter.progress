@@ -23,9 +23,9 @@ package is installed where the kernel runs, and whether JupyterLab announced the
 capability, with a protocol the package speaks.
 
 Progress in notifications and in the status bar is shown by the extensions of
-[jupyter.notifications](https://r-jupyter.github.io/jupyter.notifications/articles/extension.html)
+[jupyter.notifications](https://paon.science/jupyter.notifications/articles/extension.html)
 and
-[jupyter.statusbar](https://r-jupyter.github.io/jupyter.statusbar/articles/extension.html).
+[jupyter.statusbar](https://paon.science/jupyter.statusbar/articles/extension.html).
 
 ## Without the extension
 

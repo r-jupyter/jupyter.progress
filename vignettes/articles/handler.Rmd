@@ -64,7 +64,7 @@ progress_html <- function(step, total, message) {
 
 ## Showing it
 
-[hera](https://r-jupyter.github.io/hera/) is how R code reaches the notebook.
+[hera](https://paon.science/hera/) is how R code reaches the notebook.
 `display_data()` shows HTML in the cell's output, and `clear_output()` clears
 that output. With `wait = TRUE`, the old output stays until there is a new one, so
 that nothing flickers:
@@ -269,7 +269,7 @@ test_that("handler_html() shows progress, then clears it", {
 
 HTML in the output is enough to show progress where the cell's results go. To show
 it elsewhere in JupyterLab, look first at what already has an extension:
-[notifications](https://r-jupyter.github.io/jupyter.notifications/) and [the status
-bar](https://r-jupyter.github.io/jupyter.statusbar/) can be used from any handler.
+[notifications](https://paon.science/jupyter.notifications/) and [the status
+bar](https://paon.science/jupyter.statusbar/) can be used from any handler.
 Only something new, such as the bar on the cell's edge, needs [an extension of its
 own](extension.html).

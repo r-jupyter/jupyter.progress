@@ -65,7 +65,7 @@ checks it.
 
 ## The website
 
-https://r-jupyter.github.io/jupyter.progress/, built by pkgdown with the
+https://paon.science/jupyter.progress/, built by pkgdown with the
 r-jupyter template,
 [jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown), and published
 by the pkgdown workflow from main. `_pkgdown.yml` holds only what is this

@@ -62,7 +62,7 @@ jupyter.progress::cell_progress("notifications")
 
 Both also take handlers, to choose their arguments, and the names of other
 packages that [show progress their own
-way](https://r-jupyter.github.io/jupyter.progress/articles/handler.html):
+way](https://paon.science/jupyter.progress/articles/handler.html):
 
 ```r
 jupyter::setup(
@@ -100,7 +100,7 @@ seconds before showing a bar (`cli.progress_show_after`).
 ### Long computations
 
 `handler_jupyter_notification()` shows progress as a notification, with the
-[jupyter.notifications](https://r-jupyter.github.io/jupyter.notifications/)
+[jupyter.notifications](https://paon.science/jupyter.notifications/)
 package and its extension. It stays in sight when the cell doesn't, and says
 how the computation ended. Use it next to the cell's bar: it shows only when
 the progress lasts more than `enable_after` seconds, 5 by default.
@@ -116,7 +116,7 @@ progressr::handlers(
 
 `handler_jupyter_statusbar()` shows progress as a small bar and a percentage
 in the status bar, with the
-[jupyter.statusbar](https://r-jupyter.github.io/jupyter.statusbar/) package
+[jupyter.statusbar](https://paon.science/jupyter.statusbar/) package
 and its extension. The item shows while the notebook is the current one, and
 goes when the progress ends. The three handlers work together, in any
 combination.
