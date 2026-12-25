@@ -20,7 +20,7 @@ In the first cell of the notebook:
 jupyter::setup("progress")
 ```
 
-or, without the [jupyter](https://r-jupyter.github.io/jupyter/) package:
+or, without the [jupyter](https://paon.science/jupyter/) package:
 
 ```{r}
 jupyter.progress::use_progress()
@@ -49,8 +49,8 @@ seconds before it shows progress.
 | Where | Setting | When it suits |
 | --- | --- | --- |
 | On the cell | `"cell"` | Always: it is discreet, and next to the code. |
-| [In a notification](https://r-jupyter.github.io/jupyter.notifications/articles/progress.html) | `"notifications"` | Long computations: it stays in sight from another notebook, and says how the computation ended. It shows after 5 seconds. |
-| [In the status bar](https://r-jupyter.github.io/jupyter.statusbar/articles/progress.html) | `"statusbar"` | Long notebooks: it stays in sight when the cell scrolls away. |
+| [In a notification](https://paon.science/jupyter.notifications/articles/progress.html) | `"notifications"` | Long computations: it stays in sight from another notebook, and says how the computation ended. It shows after 5 seconds. |
+| [In the status bar](https://paon.science/jupyter.statusbar/articles/progress.html) | `"statusbar"` | Long notebooks: it stays in sight when the cell scrolls away. |
 
 Choose for every notebook in JupyterLab's Settings Editor, under Progress. A
 notebook that is running follows, at its next progress.

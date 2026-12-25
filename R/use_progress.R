@@ -50,7 +50,7 @@
 #' The function is exported, and works without arguments. The name of the package
 #' is then a `display`, as `"cell"` is: `use_progress("htmlprogress")`, or
 #' `jupyter::setup(progress = "htmlprogress")`. The article [Writing your own
-#' handler](https://r-jupyter.github.io/jupyter.progress/articles/handler.html)
+#' handler](https://paon.science/jupyter.progress/articles/handler.html)
 #' writes such a package.
 #'
 #' @details

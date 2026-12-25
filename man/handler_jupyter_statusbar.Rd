@@ -36,7 +36,7 @@ A progressr handler, to pass to \code{\link[progressr:handlers]{progressr::handl
 \code{handler_jupyter_statusbar()} is a
 \href{https://progressr.futureverse.org}{progressr} handler that shows progress
 as an item of the frontend's status bar, a small bar and a percentage, with
-the \href{https://r-jupyter.github.io/jupyter.statusbar/}{jupyter.statusbar}
+the \href{https://paon.science/jupyter.statusbar/}{jupyter.statusbar}
 package and its JupyterLab extension. The item stays in sight when the cell
 scrolls away, and goes when the progress ends, however it ends.
 

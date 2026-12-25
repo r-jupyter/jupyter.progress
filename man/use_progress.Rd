@@ -81,7 +81,7 @@ handler in its \code{DESCRIPTION}:
 
 The function is exported, and works without arguments. The name of the package
 is then a \code{display}, as \code{"cell"} is: \code{use_progress("htmlprogress")}, or
-\code{jupyter::setup(progress = "htmlprogress")}. The article \href{https://r-jupyter.github.io/jupyter.progress/articles/handler.html}{Writing your own handler}
+\code{jupyter::setup(progress = "htmlprogress")}. The article \href{https://paon.science/jupyter.progress/articles/handler.html}{Writing your own handler}
 writes such a package.
 }
 

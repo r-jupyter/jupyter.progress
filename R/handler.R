@@ -92,7 +92,7 @@ handler_jupyter_cell <- function(
 #' `handler_jupyter_notification()` is a
 #' [progressr](https://progressr.futureverse.org) handler that shows progress
 #' as a notification of the frontend, with the
-#' [jupyter.notifications](https://r-jupyter.github.io/jupyter.notifications/)
+#' [jupyter.notifications](https://paon.science/jupyter.notifications/)
 #' package and its JupyterLab extension. It is for long computations: the
 #' notification stays in sight when the cell scrolls away or another notebook
 #' is current, and tells how the computation ended.
@@ -173,7 +173,7 @@ handler_jupyter_notification <- function(
 #' `handler_jupyter_statusbar()` is a
 #' [progressr](https://progressr.futureverse.org) handler that shows progress
 #' as an item of the frontend's status bar, a small bar and a percentage, with
-#' the [jupyter.statusbar](https://r-jupyter.github.io/jupyter.statusbar/)
+#' the [jupyter.statusbar](https://paon.science/jupyter.statusbar/)
 #' package and its JupyterLab extension. The item stays in sight when the cell
 #' scrolls away, and goes when the progress ends, however it ends.
 #'

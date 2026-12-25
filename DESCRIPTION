@@ -14,7 +14,7 @@ Description: A 'progressr' handler that shows the progress of R code
     versioned comm protocol that any kernel can speak and any frontend can
     implement.
 License: MIT + file LICENSE
-URL: https://r-jupyter.github.io/jupyter.progress/, https://github.com/r-jupyter/jupyter.progress
+URL: https://paon.science/jupyter.progress/, https://github.com/r-jupyter/jupyter.progress
 BugReports: https://github.com/r-jupyter/jupyter.progress/issues
 Encoding: UTF-8
 Depends:

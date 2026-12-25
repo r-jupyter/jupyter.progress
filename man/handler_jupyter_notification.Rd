@@ -33,7 +33,7 @@ A progressr handler, to pass to \code{\link[progressr:handlers]{progressr::handl
 \code{handler_jupyter_notification()} is a
 \href{https://progressr.futureverse.org}{progressr} handler that shows progress
 as a notification of the frontend, with the
-\href{https://r-jupyter.github.io/jupyter.notifications/}{jupyter.notifications}
+\href{https://paon.science/jupyter.notifications/}{jupyter.notifications}
 package and its JupyterLab extension. It is for long computations: the
 notification stays in sight when the cell scrolls away or another notebook
 is current, and tells how the computation ended.
