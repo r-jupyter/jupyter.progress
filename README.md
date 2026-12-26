@@ -21,10 +21,19 @@ ends.
 pak::pak("r-jupyter/jupyter.progress")
 ```
 
-And the extension, in the environment of JupyterLab:
+And the extension,
+[jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress), in
+the environment of JupyterLab. Once it is released, it will be on conda-forge.
+With [Pixi](https://pixi.sh), in a project that uses conda-forge:
 
 ```sh
-pip install jupyterlab-r-progress
+pixi add jupyterlab-r-progress
+```
+
+or with conda or mamba:
+
+```sh
+conda install -c conda-forge jupyterlab-r-progress
 ```
 
 ## Usage
