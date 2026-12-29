@@ -1,3 +1,5 @@
+# jupyter.progress (development version)
+
 # jupyter.progress 0.1.0
 
 First release: the progress of R code in Jupyter, rather than as text in the
