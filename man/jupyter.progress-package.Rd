@@ -6,6 +6,8 @@
 \alias{jupyter.progress-package}
 \title{jupyter.progress: Progress of R Code on the 'Jupyter' Cell that Runs It}
 \description{
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
+
 A 'progressr' handler that shows the progress of R code running in the 'xeus-r' 'Jupyter' kernel as a thin bar on the cell that runs it, rather than as text in the cell's output. Progress reported with 'progressr', or with 'cli' routed through 'progressr', shows without changing the code that reports it. Progress is sent over a versioned comm protocol that any kernel can speak and any frontend can implement.
 }
 \seealso{

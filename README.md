@@ -21,6 +21,8 @@ ends.
 pak::pak("r-jupyter/jupyter.progress")
 ```
 
+It needs xeus-r 1.0.0 and hera 1.0.0, which are on conda-forge.
+
 And the extension,
 [jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress), in
 the environment of JupyterLab. Once it is released, it will be on conda-forge.
