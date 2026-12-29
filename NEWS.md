@@ -1,34 +1,39 @@
-# jupyter.progress 0.0.0.9000
+# jupyter.progress 0.1.0
 
-* Where progress shows is a setting of JupyterLab, in its Settings Editor, which
-  `use_progress()` follows with `jupyter::settings_bind()`. The
-  `jupyter.progress.display` option, or a `display`, chooses for the session, and
-  applies to the next progress. Progress shows on the cell when what is chosen
-  isn't available.
+First release: the progress of R code in Jupyter, rather than as text in the
+cell's output, for xeus-r 1.0.0 and hera 1.0.0. It needs R 4.6.0 or later.
+Progress reported with [progressr](https://progressr.futureverse.org), or with
+cli and so purrr, shows without changing the code that reports it, and leaves
+nothing in the notebook.
 
-* jupyter.progress needs R 4.6.0 or later, as hera and xeus-r do.
+* `use_progress()` turns progress on for the session, where you choose: on the
+  cell, in notifications, in the status bar, or several of them. It is what
+  `jupyter::setup("progress")` calls.
 
-* `use_progress()`, `cell_progress()` and `jupyter::setup(progress = )` also take
-  the name of a package that has a handler, which it names in its `DESCRIPTION`
-  with `Config/jupyter.progress/handler`, and progressr handlers.
+* `cell_progress()` chooses where progress shows for the current cell, or
+  `"none"`.
 
-* `cell_progress()` chooses where progress shows for the current cell.
+* `handler_jupyter_cell()`, a progressr handler, shows progress as a thin bar on
+  the cell that runs the code, with the
+  [jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress)
+  extension.
 
-* `use_progress()` turns progress on for the session, where you choose. It is
-  what `jupyter::setup("progress")` calls.
+* `handler_jupyter_notification()` shows the progress of long computations as a
+  notification, which says how they ended, with the suggested
+  jupyter.notifications package.
 
-* `handler_jupyter_statusbar()`, a progressr handler that shows progress as a
-  small bar in the status bar, with the suggested jupyter.statusbar package.
+* `handler_jupyter_statusbar()` shows progress as a small bar in the status bar,
+  with the suggested jupyter.statusbar package.
 
-* `handler_jupyter_notification()`, a progressr handler that shows the
-  progress of long computations as a notification, which says how they ended,
-  with the suggested jupyter.notifications package.
+* `use_progress()` and `cell_progress()` also take progressr handlers, and the
+  name of a package that has one, which it names in its `DESCRIPTION` with
+  `Config/jupyter.progress/handler`.
 
-* An error or an interrupt no longer makes the progress start again for an
-  instant, with progressr's global handler.
+* Where progress shows is also a setting of JupyterLab, in its Settings Editor,
+  which `use_progress()` follows with the suggested jupyter package. The
+  `jupyter.progress.display` option, or a `display`, chooses for the session.
+  Progress shows on the cell when what is chosen isn't available.
 
-* `handler_jupyter_cell()`, a progressr handler that shows progress as a thin bar
-  on the Jupyter cell that runs the code, with the jupyterlab-r-progress
-  extension. cli's bars show too, once routed through progressr.
-* The package declares its feature in its `DESCRIPTION`, with the
-  `Config/jupyter/*` fields, for `jupyter::jupyter_sitrep()`.
+* The protocol between the kernel and the frontend, version 1, doesn't depend on
+  R. It is documented with the extension, in
+  [PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-r-progress/blob/main/PROTOCOL.md).
