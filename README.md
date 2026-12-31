@@ -17,26 +17,33 @@ ends.
 
 ## Installation
 
+jupyter.progress is on conda-forge, as `r-jupyter.progress`, and so is the
+JupyterLab extension that draws the bar, `jupyterlab-r-progress`. With
+[Pixi](https://pixi.sh), in a project that uses conda-forge:
+
+```bash
+pixi add xeus-r jupyterlab r-jupyter.progress jupyterlab-r-progress
+```
+
+or with conda:
+
+```bash
+conda install -c conda-forge xeus-r jupyterlab r-jupyter.progress jupyterlab-r-progress
+```
+
+For the development version, from R:
+
 ```r
 pak::pak("r-jupyter/jupyter.progress")
 ```
 
-It needs xeus-r 1.0.0 and hera 1.0.0, which are on conda-forge.
+It needs xeus-r 1.0.0 and hera 1.0.0, or later.
 
-And the extension,
-[jupyterlab-r-progress](https://github.com/r-jupyter/jupyterlab-r-progress), in
-the environment of JupyterLab. Once it is released, it will be on conda-forge.
-With [Pixi](https://pixi.sh), in a project that uses conda-forge:
-
-```sh
-pixi add jupyterlab-r-progress
-```
-
-or with conda or mamba:
-
-```sh
-conda install -c conda-forge jupyterlab-r-progress
-```
+In [JupyterLite](https://jupyterlite.readthedocs.io), both come from
+conda-forge too: add `r-jupyter.progress` to the environment of the kernel, and
+install `jupyterlab-r-progress` where you build the site.
+[r-jupyter/notebooks](https://github.com/r-jupyter/notebooks/blob/main/1.0.0/pixi.toml)
+is an example.
 
 ## Usage
 
