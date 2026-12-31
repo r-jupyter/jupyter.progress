@@ -12,6 +12,11 @@ its progress bars, and any code that uses
 JupyterLab, rather than as text in the cell's output, and leaves nothing in the
 notebook.
 
+Try it in your browser, with nothing to install:
+
+[Open in JupyterLite](https://paon.science/notebooks/1.0.0/lab/index.html?path=progress.ipynb){.btn .btn-primary}
+[Open in Notebook.link](https://notebook.link/github/r-jupyter/notebooks/commit/ff46bd08744d53c629b6fc43042808962cbc1fd8/?path=1.0.0/files/progress.ipynb){.btn .btn-outline-primary}
+
 ## Turn it on
 
 In the first cell of the notebook:
