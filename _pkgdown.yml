@@ -16,6 +16,11 @@ reference:
       - handler_jupyter_notification
       - handler_jupyter_statusbar
 
+news:
+  releases:
+    - text: "Version 0.1.0"
+      href: https://paon.science/blog/posts/2026-12-31-jupyter-progress-0.1.0/
+
 articles:
   - title: Articles
     navbar: ~
